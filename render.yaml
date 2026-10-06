@@ -1,0 +1,26 @@
+services:
+  # Static Web Site Deployment
+  - type: web
+    name: ai-resume-parser-ui
+    env: static
+    buildCommand: npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  # Node.js API Service Deployment
+  - type: web
+    name: ai-resume-parser-api
+    env: node
+    region: oregon
+    buildCommand: npm install
+    startCommand: node mongo_schema.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
