@@ -54,6 +54,13 @@ export interface ScoreBreakdown {
   education: number;
 }
 
+export interface SkillMatchDetail {
+  requiredSkill: string;
+  matched: boolean;
+  matchType: 'exact' | 'semantic' | 'transferable' | 'missing';
+  evidence: string;
+}
+
 export interface CandidateScore {
   id: string;
   candidateId: string;
@@ -63,9 +70,11 @@ export interface CandidateScore {
   subScores: ScoreBreakdown;
   matchedSkills: string[];
   missingSkills: string[];
+  skillMatchDetails?: SkillMatchDetail[];
   aiRationale: string;
   suggestedInterviewQuestions: string[];
   scoredAt: string;
+  vectorSource?: 'pinecone' | 'openrouter-embedding' | 'local-semantic';
 }
 
 export interface ApiSettings {
