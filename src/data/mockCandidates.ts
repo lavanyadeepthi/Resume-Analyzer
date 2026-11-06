@@ -2,7 +2,7 @@ import { Candidate } from '../types';
 
 export const INITIAL_CANDIDATES: Candidate[] = [
   {
-    id: 'cand-1',
+    id: '22222222-2222-4222-8222-222222222201',
     fullName: 'Alex Vance',
     email: 'alex.vance@devmail.io',
     phone: '+1 (555) 234-8901',
@@ -11,7 +11,7 @@ export const INITIAL_CANDIDATES: Candidate[] = [
     gdriveLink: 'https://drive.google.com/file/d/1A2B3C4D5E6F7G8H9_alex_vance_resume.pdf/view',
     fileName: 'Alex_Vance_Senior_FullStack.pdf',
     yearsExperience: 5.5,
-    skills: ['React', 'TypeScript', 'Node.js', 'Pinecone', 'OpenRouter', 'PostgreSQL', 'Tailwind CSS', 'Git', 'Docker', 'GraphQL'],
+    skills: ['React', 'TypeScript', 'Node.js', 'OpenRouter', 'PostgreSQL', 'Tailwind CSS', 'Git', 'Docker', 'GraphQL'],
     education: [
       {
         institution: 'University of California, Berkeley',
@@ -26,8 +26,8 @@ export const INITIAL_CANDIDATES: Candidate[] = [
         duration: '2022 - Present',
         highlights: [
           'Architected RAG resume scoring pipeline reducing recruiter screening time by 75%.',
-          'Integrated Pinecone vector index for searching 100k+ candidate profiles with sub-50ms latency.',
-          'Built responsive React/TypeScript UI with dark glassmorphism design system.'
+          'Integrated pgvector index for searching 100k+ candidate profiles with sub-50ms latency.',
+          'Built responsive React/TypeScript UI systems.'
         ]
       },
       {
@@ -36,14 +36,14 @@ export const INITIAL_CANDIDATES: Candidate[] = [
         duration: '2019 - 2022',
         highlights: [
           'Developed Node.js microservices and PostgreSQL database schemas.',
-          'Maintained 99.9% uptime across production Vercel & Render web applications.'
+          'Maintained 99.9% uptime across production Vercel web applications.'
         ]
       }
     ],
     rawText: `Alex Vance | Senior Full Stack Developer | alex.vance@devmail.io | +1 (555) 234-8901
 GitHub: https://github.com/alexvance | LinkedIn: linkedin.com/in/alexvance-dev
-SUMMARY: Experienced Full-Stack Software Engineer with 5.5 years specializing in React, TypeScript, Node.js, and AI Vector Databases (Pinecone, OpenRouter).
-SKILLS: React, TypeScript, Node.js, Express, Pinecone, OpenRouter, PostgreSQL, MongoDB, Docker, Git, Tailwind CSS, REST & GraphQL APIs.
+SUMMARY: Experienced Full-Stack Software Engineer with 5.5 years specializing in React, TypeScript, Node.js, PostgreSQL, and OpenRouter LLM pipelines.
+SKILLS: React, TypeScript, Node.js, Express, OpenRouter, PostgreSQL, MongoDB, Docker, Git, Tailwind CSS, REST & GraphQL APIs.
 EXPERIENCE:
 Nexus AI Solutions - Senior Full Stack Developer (2022 - Present)
 - Built vector search scoring engine matching job descriptions with candidate resumes using cosine similarity.
@@ -54,7 +54,7 @@ EDUCATION: B.S. Computer Science, UC Berkeley (2019)`,
     createdAt: '2026-04-05T10:30:00Z'
   },
   {
-    id: 'cand-2',
+    id: '22222222-2222-4222-8222-222222222202',
     fullName: 'Sophia Chen',
     email: 'sophia.chen@ai-innovate.org',
     phone: '+1 (555) 987-6543',
@@ -63,7 +63,7 @@ EDUCATION: B.S. Computer Science, UC Berkeley (2019)`,
     gdriveLink: 'https://drive.google.com/file/d/1X9Y8Z7W6V5U4T3S2_sophia_chen_resume.pdf/view',
     fileName: 'Sophia_Chen_AI_ML_Engineer.pdf',
     yearsExperience: 4.0,
-    skills: ['Python', 'Pinecone', 'OpenRouter', 'LangChain', 'Vector Search', 'TypeScript', 'Node.js', 'PyTorch', 'FastAPI'],
+    skills: ['Python', 'OpenRouter', 'LangChain', 'Vector Search', 'TypeScript', 'Node.js', 'PyTorch', 'FastAPI'],
     education: [
       {
         institution: 'Stanford University',
@@ -77,18 +77,18 @@ EDUCATION: B.S. Computer Science, UC Berkeley (2019)`,
         role: 'AI / ML Engineer',
         duration: '2021 - Present',
         highlights: [
-          'Deployed multi-tenant vector embedding indexes in Pinecone with OpenRouter LLM orchestration.',
+          'Deployed multi-tenant vector embedding indexes with OpenRouter LLM orchestration.',
           'Built semantic resume parser extracting skills, experience timelines, and domain match ratios.',
           'Authored high-throughput FastAPI and Node.js REST services.'
         ]
       }
     ],
     rawText: `Sophia Chen | AI/ML Engineer | sophia.chen@ai-innovate.org | Stanford M.S. AI
-Specialist in Vector Search (Pinecone), OpenRouter multi-LLM routing, Python, FastAPI, TypeScript, and semantic text embeddings.`,
+Specialist in Vector Search, OpenRouter multi-LLM routing, Python, FastAPI, LangChain, TypeScript, and semantic text embeddings.`,
     createdAt: '2026-04-12T14:15:00Z'
   },
   {
-    id: 'cand-3',
+    id: '22222222-2222-4222-8222-222222222203',
     fullName: 'Marcus Rivera',
     email: 'marcus.r@frontendcraft.com',
     phone: '+1 (555) 456-7890',
@@ -116,7 +116,7 @@ Specialist in Vector Search (Pinecone), OpenRouter multi-LLM routing, Python, Fa
         ]
       }
     ],
-    rawText: `Marcus Rivera | Lead Frontend Developer | React, TypeScript, Next.js, CSS Architecture master.`,
+    rawText: `Marcus Rivera | Lead Frontend Developer | React, TypeScript, Next.js, Tailwind CSS, Web Vitals, State Management, Figma, Jest.`,
     createdAt: '2026-04-18T09:00:00Z'
   }
 ];
