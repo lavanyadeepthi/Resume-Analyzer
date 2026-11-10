@@ -1,104 +1,118 @@
-import { Candidate } from '../types';
+import { ApiSettings, Candidate } from '../types';
+import { supabase } from './supabaseClient';
+import { generateUuid } from './supabaseApi';
+import { generateSemanticEmbedding, parseResumeTextWithOpenRouter } from './openRouterService';
 
 /**
- * Parses Google Drive links (e.g., https://drive.google.com/file/d/1ABC.../view)
- * Extracts File ID and simulates document content fetching & AI parsing.
+ * Extracts a Google Drive / Google Docs file ID from shareable URLs.
  */
 export function extractGDriveFileId(url: string): string | null {
   if (!url) return null;
-  
-  // Standard file link: /file/d/{FILE_ID}/
+
+  const docMatch = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+  if (docMatch?.[1]) {
+    return docMatch[1];
+  }
+
   const fileIdMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (fileIdMatch && fileIdMatch[1]) {
+  if (fileIdMatch?.[1]) {
     return fileIdMatch[1];
   }
 
-  // Open ID format: id={FILE_ID}
-  const idParamMatch = url.match(/id=([a-zA-Z0-9_-]+)/);
-  if (idParamMatch && idParamMatch[1]) {
+  const idParamMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (idParamMatch?.[1]) {
     return idParamMatch[1];
   }
 
   return null;
 }
 
-export interface DriveParseResult {
-  fileId: string;
-  candidateName: string;
-  email: string;
-  phone: string;
-  yearsExperience: number;
-  skills: string[];
-  education: Array<{ institution: string; degree: string; year: string }>;
-  workHistory: Array<{ company: string; role: string; duration: string; highlights: string[] }>;
-  rawText: string;
-}
+export async function parseGoogleDriveResume(
+  driveUrl: string,
+  overrideName: string | undefined,
+  apiSettings: ApiSettings
+): Promise<Candidate> {
+  const cleanUrl = driveUrl.trim();
+  const fileId = extractGDriveFileId(cleanUrl);
+  if (!fileId) {
+    throw new Error(
+      'Please enter a valid Google Drive or Google Docs link (e.g. https://drive.google.com/file/d/<ID>/view).'
+    );
+  }
 
-export async function parseGoogleDriveResume(driveUrl: string, overrideName?: string): Promise<Candidate> {
-  const fileId = extractGDriveFileId(driveUrl) || `drive_${Date.now()}`;
-  
-  // Simulate network latency for Google Drive API & OCR / Text Extraction
-  await new Promise((resolve) => setTimeout(resolve, 1400));
+  let extractedText = '';
 
-  const parsedName = overrideName || generateNameFromDriveUrl(driveUrl);
-  const email = `${parsedName.toLowerCase().replace(/\s+/g, '.')}@example-candidate.com`;
-  const skills = extractDynamicSkills(driveUrl);
+  // 1. Try Vercel Serverless Function `/api/gdrive-parse` (supports PDFs & Google Docs)
+  try {
+    const res = await fetch('/api/gdrive-parse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ driveUrl: cleanUrl })
+    });
 
-  const rawText = `${parsedName}
-Email: ${email} | Phone: +1 (555) 321-0987 | Drive ID: ${fileId}
-SUMMARY: Dynamic software professional imported directly from Google Drive link.
-SKILLS: ${skills.join(', ')}
-EXPERIENCE:
-- Tech Corp Inc (2021 - Present): Senior Developer. Scaled web systems using ${skills.slice(0, 3).join(', ')}.
-- Software Studio (2019 - 2021): Software Developer. Worked with SQL, APIs, and cloud deployments.
-EDUCATION: B.S. Computer Science / Information Systems (2019)`;
-
-  const candidate: Candidate = {
-    id: `cand_gdrive_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-    fullName: parsedName,
-    email: email,
-    phone: '+1 (555) 321-0987',
-    gdriveLink: driveUrl,
-    fileName: `${parsedName.replace(/\s+/g, '_')}_Resume_GDrive.pdf`,
-    yearsExperience: 4.5,
-    skills: skills,
-    education: [
-      {
-        institution: 'State University of Technology',
-        degree: 'B.S. Computer Science',
-        year: '2019'
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('application/json')) {
+      const payload = (await res.json()) as { rawText?: string; error?: string };
+      if (!res.ok) {
+        throw new Error(payload.error || `Google Drive import failed (HTTP ${res.status}).`);
       }
-    ],
-    workHistory: [
-      {
-        company: 'Cloud Scale Innovations',
-        role: 'Senior Software Engineer',
-        duration: '2021 - Present',
-        highlights: [
-          `Architected core web services using ${skills[0] || 'TypeScript'} and ${skills[1] || 'Node.js'}.`,
-          `Integrated cloud backend data pipelines and vector databases.`
-        ]
+      if (payload.rawText && payload.rawText.trim().length > 20) {
+        extractedText = payload.rawText.trim();
       }
-    ],
-    rawText: rawText,
+    }
+  } catch (err) {
+    // Re-throw explicit API errors (private file, scanned PDF, unsupported type)
+    if (
+      err instanceof Error &&
+      !err.message.includes('Failed to fetch') &&
+      !err.message.includes('Unexpected token')
+    ) {
+      throw err;
+    }
+  }
+
+  // 2. Fallback to Supabase Edge Function `gdrive-parse` if `/api/gdrive-parse` is not present (e.g. local Vite dev)
+  if (!extractedText) {
+    try {
+      const { data, error } = await supabase.functions.invoke('gdrive-parse', {
+        body: { driveUrl: cleanUrl, overrideName }
+      });
+
+      if (!error && data && typeof data.raw_text === 'string' && !data.raw_text.includes('Cloud Scale Innovations')) {
+        extractedText = data.raw_text;
+      }
+    } catch {
+      // Ignore if edge function isn't deployed
+    }
+  }
+
+  if (!extractedText) {
+    throw new Error(
+      'Could not read the resume content from this Google Drive link. Ensure the file is shared as "Anyone with the link" or use the "Upload PDF / File" tab to upload it directly.'
+    );
+  }
+
+  const parsed = await parseResumeTextWithOpenRouter(extractedText, overrideName, apiSettings);
+  const embedding = await generateSemanticEmbedding(
+    `${extractedText}\nSkills: ${parsed.skills.join(', ')}`,
+    apiSettings
+  );
+
+  return {
+    id: generateUuid(),
+    fullName: parsed.fullName,
+    email: parsed.email,
+    phone: parsed.phone,
+    linkedInUrl: parsed.linkedInUrl,
+    githubUrl: parsed.githubUrl,
+    gdriveLink: cleanUrl,
+    fileName: `${parsed.fullName.replace(/\s+/g, '_')}_Resume.pdf`,
+    yearsExperience: parsed.yearsExperience,
+    skills: parsed.skills,
+    education: parsed.education,
+    workHistory: parsed.workHistory,
+    rawText: extractedText,
+    embedding,
     createdAt: new Date().toISOString()
   };
-
-  return candidate;
-}
-
-function generateNameFromDriveUrl(url: string): string {
-  const fileId = extractGDriveFileId(url);
-  if (!fileId) return 'Jordan Miller';
-
-  // Seed name based on length or char code
-  const names = ['Jordan Miller', 'Elena Rostova', 'Devon Blake', 'Samira Khan', 'Taylor Vance', 'Chris Oakley'];
-  const index = Math.abs(fileId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)) % names.length;
-  return names[index];
-}
-
-function extractDynamicSkills(url: string): string[] {
-  const baseSkills = ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Pinecone', 'OpenRouter', 'Tailwind CSS', 'Git'];
-  // Shuffle/select skills dynamically
-  return baseSkills.sort(() => 0.5 - Math.random()).slice(0, 6);
 }
