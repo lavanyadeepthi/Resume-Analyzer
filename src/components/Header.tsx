@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, Settings, Database, Sparkles, Sun, Moon, LayoutDashboard, Briefcase } from 'lucide-react';
+import { Settings, Database, Sun, Moon, LayoutGrid, Briefcase, SlidersHorizontal } from 'lucide-react';
 import { ApiSettings, ThemeMode, ActiveTab } from '../types';
 
 interface HeaderProps {
@@ -23,103 +23,144 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const isDark = theme === 'dark';
 
+  const tabs: Array<{ id: ActiveTab; label: string; icon: React.ReactNode }> = [
+    { id: 'dashboard', label: 'Pipeline', icon: <LayoutGrid className="w-4 h-4" /> },
+    { id: 'jobs', label: 'Open Roles', icon: <Briefcase className="w-4 h-4" /> },
+    { id: 'vectors', label: 'Similarity Matrix', icon: <SlidersHorizontal className="w-4 h-4" /> }
+  ];
+
   return (
-    <header className={`border-b px-6 py-3.5 sticky top-0 z-30 backdrop-blur-md transition-colors ${
-      isDark ? 'bg-[#09090b]/95 border-[#27272a] text-[#fafafa]' : 'bg-white/95 border-slate-200 text-slate-900'
-    }`}>
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
-        {/* Brand */}
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-none bg-blue-600 flex items-center justify-center text-white font-bold shadow-none">
-            <Layers className="w-4 h-4" />
+    <header
+      className={`sticky top-0 z-30 border-b backdrop-blur-sm transition-colors ${
+        isDark
+          ? 'bg-[#15181C]/95 border-[#2A2E37] text-stone-100'
+          : 'bg-white/95 border-stone-200 text-stone-900'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        {/* Brand Wordmark */}
+        <div className="flex items-center gap-3 shrink-0">
+          <div
+            className={`w-8 h-8 rounded-md flex items-center justify-center text-xs font-semibold tracking-tight ${
+              isDark ? 'bg-[#2C5282] text-white' : 'bg-[#1E3A5F] text-white'
+            }`}
+          >
+            TF
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm tracking-tight uppercase">
-                TalentFit AI
-              </span>
-              <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-none ${
-                isDark ? 'bg-blue-950/60 text-blue-400 border border-blue-800/80' : 'bg-blue-50 text-blue-700 border border-blue-200'
-              }`}>
-                SHARP v3.0
-              </span>
-            </div>
+          <div className="flex items-baseline gap-2">
+            <span className="font-semibold text-[15px] tracking-tight">TalentFit</span>
+            <span
+              className={`hidden sm:inline-block text-xs border-l pl-2 ${
+                isDark ? 'text-stone-400 border-[#2A2E37]' : 'text-stone-500 border-stone-200'
+              }`}
+            >
+              Candidate Screening
+            </span>
           </div>
         </div>
 
-        {/* Navigation Tabs - Sharp Edges */}
-        <div className={`flex items-center gap-1 p-1 rounded-none border ${
-          isDark ? 'bg-[#121215] border-[#27272a]' : 'bg-slate-100 border-slate-200'
-        }`}>
-          <button
-            onClick={() => onSelectTab('dashboard')}
-            className={`flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-none transition-colors ${
-              activeTab === 'dashboard'
-                ? 'bg-blue-600 text-white'
-                : isDark ? 'text-zinc-400 hover:text-zinc-200' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <LayoutDashboard className="w-3.5 h-3.5" />
-            <span>Dashboard</span>
-          </button>
+        {/* Classic Underline Navigation */}
+        <nav className="hidden md:flex items-center h-full gap-1">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => onSelectTab(tab.id)}
+                className={`relative h-full px-3.5 flex items-center gap-2 text-[13px] font-medium transition-colors ${
+                  isActive
+                    ? isDark
+                      ? 'text-white'
+                      : 'text-[#1E3A5F]'
+                    : isDark
+                    ? 'text-stone-400 hover:text-stone-200'
+                    : 'text-stone-500 hover:text-stone-900'
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+                {isActive && (
+                  <span
+                    className={`absolute bottom-0 left-2 right-2 h-0.5 rounded-t-full ${
+                      isDark ? 'bg-[#5B8EC9]' : 'bg-[#1E3A5F]'
+                    }`}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
-          <button
-            onClick={() => onSelectTab('jobs')}
-            className={`flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-none transition-colors ${
-              activeTab === 'jobs'
-                ? 'bg-blue-600 text-white'
-                : isDark ? 'text-zinc-400 hover:text-zinc-200' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Briefcase className="w-3.5 h-3.5" />
-            <span>Job Profiles</span>
-          </button>
-
-          <button
-            onClick={() => onSelectTab('vectors')}
-            className={`flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-none transition-colors ${
-              activeTab === 'vectors'
-                ? 'bg-blue-600 text-white'
-                : isDark ? 'text-zinc-400 hover:text-zinc-200' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Database className="w-3.5 h-3.5" />
-            <span>Vector Matrix</span>
-          </button>
-        </div>
-
-        {/* Action Controls & Theme Toggle */}
-        <div className="flex items-center gap-2">
+        {/* Utility Controls */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onOpenVectorVisualizer}
-            className={`flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-none border transition-colors ${
-              isDark ? 'bg-[#18181b] hover:bg-[#27272a] text-zinc-300 border-[#27272a]' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
+            className={`hidden sm:flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-md border transition-colors ${
+              isDark
+                ? 'bg-[#1E2229] hover:bg-[#262B33] text-stone-300 border-[#303641]'
+                : 'bg-[#FAFAF8] hover:bg-stone-100 text-stone-700 border-stone-200'
             }`}
+            title="Inspect 1536-dimensional embedding matrix"
           >
-            <Database className="w-3.5 h-3.5 text-blue-500" />
-            <span>Index: <strong>{apiSettings.pineconeIndexName}</strong></span>
+            <Database className={`w-3.5 h-3.5 ${isDark ? 'text-[#6B9CD4]' : 'text-[#1E3A5F]'}`} />
+            <span className="font-mono text-[11px]">{apiSettings.pineconeIndexName}</span>
           </button>
 
           <button
             onClick={onToggleTheme}
-            className={`p-1.5 rounded-none border transition-colors ${
-              isDark ? 'bg-[#18181b] hover:bg-[#27272a] text-amber-400 border-[#27272a]' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
+            className={`p-2 rounded-md border transition-colors ${
+              isDark
+                ? 'bg-[#1E2229] hover:bg-[#262B33] text-stone-300 border-[#303641]'
+                : 'bg-white hover:bg-stone-50 text-stone-600 border-stone-200'
             }`}
-            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label="Toggle color theme"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
           <button
             onClick={onOpenSettings}
-            className={`p-1.5 rounded-none border transition-colors ${
-              isDark ? 'bg-[#18181b] hover:bg-[#27272a] text-zinc-400 hover:text-zinc-200 border-[#27272a]' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border-slate-300'
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-medium transition-colors ${
+              isDark
+                ? 'bg-[#1E2229] hover:bg-[#262B33] text-stone-200 border-[#303641]'
+                : 'bg-white hover:bg-stone-50 text-stone-700 border-stone-200'
             }`}
-            title="Configure OpenRouter & Pinecone Keys"
+            title="API & Model Settings"
           >
-            <Settings className="w-4 h-4" />
+            <Settings className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Settings</span>
           </button>
         </div>
+      </div>
+
+      {/* Mobile Nav */}
+      <div
+        className={`flex md:hidden border-t px-4 py-1.5 gap-1 overflow-x-auto ${
+          isDark ? 'border-[#2A2E37] bg-[#13161A]' : 'border-stone-200 bg-[#FAFAF8]'
+        }`}
+      >
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => onSelectTab(tab.id)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                isActive
+                  ? isDark
+                    ? 'bg-[#2C5282] text-white'
+                    : 'bg-[#1E3A5F] text-white'
+                  : isDark
+                  ? 'text-stone-400 hover:text-stone-200'
+                  : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
     </header>
   );
