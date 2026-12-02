@@ -102,29 +102,29 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
       : 'Semantic concept vector';
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2B1A12]/55 flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#06090F]/75 flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-xl relative flex flex-col">
         {/* Modal Header */}
-        <div className="sticky top-0 bg-surface-nav border-b border-[#482F23] px-6 py-4 flex items-start sm:items-center justify-between gap-4 z-10 text-[#FAF4ED]">
+        <div className="sticky top-0 bg-surface-nav border-b border-line px-6 py-4 flex items-start sm:items-center justify-between gap-4 z-10 text-ink-primary">
           <div>
-            <span className="text-xs font-medium block text-[#DFC8B6]">
+            <span className="text-xs font-medium block text-ink-secondary">
               Candidate Evaluation · {job.title}
             </span>
             <div className="flex flex-wrap items-center gap-2.5 mt-0.5">
-              <h2 className="text-lg font-semibold text-[#FAF4ED]">{candidate.fullName}</h2>
+              <h2 className="text-lg font-semibold text-ink-primary">{candidate.fullName}</h2>
               {candidate.gdriveLink && (
                 <a
                   href={candidate.gdriveLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-medium inline-flex items-center gap-1 text-[#F3D8BE] hover:underline"
+                  className="text-xs font-medium inline-flex items-center gap-1 text-accent-amber hover:underline"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Resume File</span>
                 </a>
               )}
             </div>
-            <p className="text-xs mt-0.5 text-[#DFC8B6]">
+            <p className="text-xs mt-0.5 text-ink-secondary">
               {[
                 candidate.email || 'No email listed',
                 candidate.phone || 'No phone listed',
@@ -137,15 +137,15 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
             <button
               type="button"
               onClick={handleExportJSON}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-[#745140] bg-[#4A3024] hover:bg-[#3F281E] text-[#FAF4ED] transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-line bg-surface-secondary hover:bg-surface-card text-ink-primary transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-[#E6C29F]" />
+              <Download className="w-3.5 h-3.5 text-ink-secondary" />
               <span>Export</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-md border border-[#745140] bg-[#4A3024] hover:bg-[#3F281E] text-[#DFC8B6] hover:text-[#FAF4ED] transition-colors"
+              className="p-1.5 rounded-md border border-line bg-surface-secondary hover:bg-surface-card text-ink-secondary hover:text-ink-primary transition-colors"
               aria-label="Close modal"
             >
               <X className="w-4 h-4" />
@@ -175,7 +175,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
 
             <div>
               <span className="text-xs font-medium block text-ink-secondary">Semantic Similarity</span>
-              <div className="text-2xl font-semibold font-mono tabular-nums mt-1 text-accent-teal">
+              <div className="text-2xl font-semibold font-mono tabular-nums mt-1 text-accent-amber">
                 {score.cosineSimilarity.toFixed(4)}
               </div>
               <span className="text-xs text-ink-secondary">{vectorLabel}</span>
@@ -189,7 +189,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                     {score.subScores.technical}%
                   </span>
                 </div>
-                <div className="w-full h-1.5 rounded-full overflow-hidden bg-surface-card border border-line/50">
+                <div className="w-full h-1.5 rounded-full overflow-hidden bg-surface-nav border border-line">
                   <div
                     className="h-full rounded-full bg-accent-teal"
                     style={{ width: `${score.subScores.technical}%` }}
@@ -204,7 +204,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                     {score.subScores.experience}%
                   </span>
                 </div>
-                <div className="w-full h-1.5 rounded-full overflow-hidden bg-surface-card border border-line/50">
+                <div className="w-full h-1.5 rounded-full overflow-hidden bg-surface-nav border border-line">
                   <div
                     className="h-full rounded-full bg-accent-sage"
                     style={{ width: `${score.subScores.experience}%` }}
@@ -231,7 +231,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                 type="button"
                 onClick={handleRunDeepAssessment}
                 disabled={isAnalyzing}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-accent-teal hover:bg-accent-tealHover text-[#FAF4ED] transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-accent-teal hover:bg-accent-tealHover text-white transition-colors disabled:opacity-50"
               >
                 {isAnalyzing ? (
                   <>
@@ -318,8 +318,8 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
           {/* Interview Questions */}
           {score.suggestedInterviewQuestions.length > 0 && (
             <div className="bg-surface-secondary border border-line p-4 rounded-lg space-y-2">
-              <h4 className="text-xs font-semibold flex items-center gap-1.5 text-[#5C3D2E]">
-                <HelpCircle className="w-4 h-4 text-accent-teal" />
+              <h4 className="text-xs font-semibold flex items-center gap-1.5 text-[#93C5FD]">
+                <HelpCircle className="w-4 h-4 text-accent-amber" />
                 <span>Suggested Interview Questions</span>
               </h4>
               <ol className="space-y-1.5 list-decimal list-inside text-xs leading-relaxed text-ink-primary/90">

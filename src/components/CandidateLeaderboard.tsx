@@ -114,7 +114,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
               onClick={() => setFilterTier('all')}
               className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
                 filterTier === 'all'
-                  ? 'bg-accent-teal text-[#FAF4ED]'
+                  ? 'bg-accent-teal text-white'
                   : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
@@ -144,7 +144,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-line bg-surface-secondary text-[11px] font-medium uppercase tracking-wider text-ink-secondary">
+              <tr className="border-b border-line bg-surface-nav text-[11px] font-medium uppercase tracking-wider text-ink-secondary">
                 <th className="py-3 pl-6 pr-3 w-12">Rank</th>
                 <th className="py-3 px-3">Candidate</th>
                 <th className="py-3 px-3">Key Skills</th>
@@ -220,7 +220,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                               key={sIdx}
                               className={`text-[11px] font-medium px-2 py-0.5 rounded border ${
                                 isMatched
-                                  ? 'bg-accent-teal/15 text-[#5C3D2E] border-accent-teal/40 font-semibold'
+                                  ? 'bg-accent-teal/15 text-[#93C5FD] border-accent-teal/35 font-semibold'
                                   : 'bg-surface-secondary text-ink-secondary border-line'
                               }`}
                             >
@@ -278,7 +278,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectCandidate(cand, score)}
-                          className="px-3 py-1.5 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors"
+                          className="px-3 py-1.5 rounded-md text-xs font-medium text-white bg-accent-teal hover:bg-accent-tealHover transition-colors"
                         >
                           Review
                         </button>

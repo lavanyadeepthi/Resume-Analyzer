@@ -117,7 +117,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                         }}
                         className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${
                           active
-                            ? 'bg-accent-teal/15 text-[#5C3D2E] font-semibold'
+                            ? 'bg-accent-teal/20 text-[#93C5FD] font-semibold'
                             : 'hover:bg-surface-secondary text-ink-primary'
                         }`}
                       >
@@ -138,7 +138,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
             <button
               type="button"
               onClick={() => setIsCreating(!isCreating)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-white bg-accent-teal hover:bg-accent-tealHover transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{isCreating ? 'Close' : 'New Role'}</span>
@@ -188,7 +188,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                 <span className="text-[11px] text-ink-secondary">100% total</span>
               </div>
 
-              <div className="h-2 w-full rounded-full overflow-hidden flex gap-0.5 bg-surface-card">
+              <div className="h-2 w-full rounded-full overflow-hidden flex gap-0.5 bg-surface-nav">
                 <div
                   style={{ width: `${selectedJob.weights.technicalSkills}%` }}
                   className="bg-accent-teal"
@@ -201,7 +201,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                 />
                 <div
                   style={{ width: `${selectedJob.weights.softSkills}%` }}
-                  className="bg-[#8D7362]"
+                  className="bg-[#64748B]"
                   title={`Soft Skills: ${selectedJob.weights.softSkills}%`}
                 />
                 <div
@@ -221,7 +221,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                   <span>Exp {selectedJob.weights.experience}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#8D7362]" />
+                  <span className="w-2 h-2 rounded-full bg-[#64748B]" />
                   <span>Soft {selectedJob.weights.softSkills}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -313,7 +313,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors"
+                className="px-4 py-1.5 rounded-md text-xs font-medium text-white bg-accent-teal hover:bg-accent-tealHover transition-colors"
               >
                 Create &amp; Score Pool
               </button>

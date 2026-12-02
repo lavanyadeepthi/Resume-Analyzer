@@ -115,9 +115,9 @@ export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
 
   useEffect(() => {
-    document.documentElement.classList.remove('dark');
-    document.body.style.backgroundColor = '#D9C3AE';
-    document.body.style.color = '#2B1A12';
+    document.documentElement.classList.add('dark');
+    document.body.style.backgroundColor = '#0D1117';
+    document.body.style.color = '#E6EDF3';
   }, []);
 
   // Active Modals
@@ -358,7 +358,7 @@ export const App: React.FC = () => {
                             {job.title}
                           </h4>
                           {isSelected && (
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded shrink-0 bg-accent-teal text-[#FAF4ED]">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded shrink-0 bg-accent-teal text-white">
                               Active
                             </span>
                           )}
@@ -392,7 +392,7 @@ export const App: React.FC = () => {
                             className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                               isSelected
                                 ? 'bg-transparent text-ink-primary border border-line hover:bg-surface-secondary'
-                                : 'bg-accent-teal hover:bg-accent-tealHover text-[#FAF4ED]'
+                                : 'bg-accent-teal hover:bg-accent-tealHover text-white'
                             }`}
                           >
                             {isSelected ? 'View Pipeline' : 'Set Active'}
@@ -420,7 +420,7 @@ export const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setVectorModalCand(candidates[0] || null)}
-                className="px-4 py-2 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors shrink-0"
+                className="px-4 py-2 rounded-md text-xs font-medium text-white bg-accent-teal hover:bg-accent-tealHover transition-colors shrink-0"
               >
                 Inspect Top Candidate Matrix
               </button>
@@ -440,13 +440,13 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#482F23] bg-surface-nav py-4 px-6 text-xs text-[#DFC8B6]">
+      <footer className="border-t border-line bg-surface-nav py-4 px-6 text-xs text-ink-secondary">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <p>TalentFit · Resume Parsing &amp; Semantic Candidate Scoring</p>
           <p className="flex items-center gap-2">
             <span
               className={`w-2 h-2 rounded-full ${
-                backendStatus.mode === 'supabase' ? 'bg-[#86C99B]' : 'bg-[#E6B87A]'
+                backendStatus.mode === 'supabase' ? 'bg-accent-sage' : 'bg-accent-amber'
               }`}
             />
             <span>
