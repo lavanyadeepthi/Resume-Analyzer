@@ -110,26 +110,15 @@ export const App: React.FC = () => {
     };
   }, [selectedJob.id, apiSettings.pineconeApiKey, apiSettings.pineconeIndexName]);
 
-  // Theme & Navigation Tabs State (persisted in localStorage)
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    try {
-      const saved = localStorage.getItem('talentfit_theme');
-      return saved === 'dark' || saved === 'light' ? saved : 'light';
-    } catch {
-      return 'light';
-    }
-  });
+  // Fixed enterprise dark theme
+  const [theme] = useState<ThemeMode>('dark');
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
 
   useEffect(() => {
-    try {
-      localStorage.setItem('talentfit_theme', theme);
-    } catch {
-      // Ignore storage errors
-    }
-    document.body.style.backgroundColor = theme === 'dark' ? '#09090B' : '#FAFAFA';
-    document.body.style.color = theme === 'dark' ? '#FAFAFA' : '#09090B';
-  }, [theme]);
+    document.documentElement.classList.add('dark');
+    document.body.style.backgroundColor = '#121820';
+    document.body.style.color = '#E8EDF2';
+  }, []);
 
   // Active Modals
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
@@ -156,9 +145,7 @@ export const App: React.FC = () => {
   }, [selectedCandidateId, candidates, candidateScores]);
 
   // Handlers
-  const handleToggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  };
+  const handleToggleTheme = () => {};
 
   const handleAddCandidate = async (newCand: Candidate) => {
     const saved = await supabaseApi.createCandidate(newCand);
@@ -271,14 +258,8 @@ export const App: React.FC = () => {
     setBackendStatus(supabaseApi.getBackendStatus());
   };
 
-  const isDark = theme === 'dark';
-
   return (
-    <div
-      className={`min-h-screen flex flex-col font-sans transition-colors ${
-        isDark ? 'bg-[#09090B] text-zinc-100' : 'bg-[#FAFAFA] text-zinc-950'
-      }`}
-    >
+    <div className="min-h-screen flex flex-col font-sans bg-surface-main text-ink-primary">
       {/* Navigation Header */}
       <Header
         apiSettings={apiSettings}
@@ -352,16 +333,10 @@ export const App: React.FC = () => {
               onCreateJob={handleCreateJob}
             />
 
-            <div
-              className={`p-6 rounded-xl border transition-colors ${
-                isDark
-                  ? 'bg-[#111113] border-zinc-800/90'
-                  : 'bg-white border-zinc-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
-              }`}
-            >
+            <div className="p-6 rounded-lg border border-line bg-surface-card shadow-sm">
               <div className="mb-4">
-                <h3 className="text-base font-semibold">All Open Roles</h3>
-                <p className={`text-xs mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                <h3 className="text-base font-semibold text-ink-primary">All Open Roles</h3>
+                <p className="text-xs mt-0.5 text-ink-secondary">
                   Select a position to re-score the candidate pipeline against its requirements.
                 </p>
               </div>
@@ -371,40 +346,30 @@ export const App: React.FC = () => {
                   return (
                     <div
                       key={job.id}
-                      className={`p-4 rounded-xl border flex flex-col justify-between transition-colors ${
+                      className={`p-4 rounded-lg border flex flex-col justify-between transition-colors ${
                         isSelected
-                          ? isDark
-                            ? 'border-blue-500/50 bg-blue-500/10'
-                            : 'border-blue-500/60 bg-blue-50/50'
-                          : isDark
-                          ? 'bg-[#16161A] border-zinc-800'
-                          : 'bg-zinc-50 border-zinc-200/80'
+                          ? 'border-accent-teal bg-surface-secondary'
+                          : 'bg-surface-nav border-line hover:bg-surface-secondary/60'
                       }`}
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="font-semibold text-sm leading-snug">{job.title}</h4>
+                          <h4 className="font-semibold text-sm leading-snug text-ink-primary">
+                            {job.title}
+                          </h4>
                           {isSelected && (
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0 bg-blue-600 text-white">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded shrink-0 bg-accent-teal/20 text-[#9AD3CE] border border-accent-teal/40">
                               Active
                             </span>
                           )}
                         </div>
-                        <p className={`text-xs mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                        <p className="text-xs mt-1 text-ink-secondary">
                           {job.department} · {job.location}
                         </p>
                       </div>
 
-                      <div
-                        className={`mt-4 pt-3 border-t flex items-center justify-between gap-2 ${
-                          isDark ? 'border-zinc-800' : 'border-zinc-200/80'
-                        }`}
-                      >
-                        <span
-                          className={`text-xs font-medium tabular-nums ${
-                            isDark ? 'text-zinc-300' : 'text-zinc-600'
-                          }`}
-                        >
+                      <div className="mt-4 pt-3 border-t border-line flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium tabular-nums text-ink-secondary">
                           {job.minExperienceYears}+ yrs experience
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -412,11 +377,7 @@ export const App: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleDeleteJob(job)}
-                              className={`p-1.5 rounded-lg border transition-colors ${
-                                isDark
-                                  ? 'bg-zinc-900 hover:bg-rose-500/15 text-zinc-400 hover:text-rose-400 border-zinc-800'
-                                  : 'bg-white hover:bg-rose-50 text-zinc-400 hover:text-rose-600 border-zinc-200'
-                              }`}
+                              className="p-1.5 rounded-md border border-line bg-transparent text-ink-secondary hover:text-accent-danger hover:border-accent-danger/50 hover:bg-accent-danger/10 transition-colors"
                               title="Delete Role"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -428,12 +389,10 @@ export const App: React.FC = () => {
                               setSelectedJob(job);
                               setActiveTab('dashboard');
                             }}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                               isSelected
-                                ? isDark
-                                  ? 'bg-zinc-800 text-zinc-200 hover:bg-zinc-700'
-                                  : 'bg-white text-zinc-800 border border-zinc-300 hover:bg-zinc-50'
-                                : 'bg-blue-600 hover:bg-blue-500 text-white'
+                                ? 'bg-transparent text-ink-primary border border-line hover:bg-surface-card'
+                                : 'bg-accent-teal hover:bg-accent-tealHover text-ink-primary'
                             }`}
                           >
                             {isSelected ? 'View Pipeline' : 'Set Active'}
@@ -451,23 +410,17 @@ export const App: React.FC = () => {
         {/* Tab 3: Similarity Matrix Inspection */}
         {activeTab === 'vectors' && (
           <div className="space-y-4">
-            <div
-              className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
-                isDark
-                  ? 'bg-[#111113] border-zinc-800/90'
-                  : 'bg-white border-zinc-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
-              }`}
-            >
+            <div className="p-5 rounded-lg border border-line bg-surface-card shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-semibold">Semantic Vector Matrix</h3>
-                <p className={`text-xs mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                <h3 className="text-base font-semibold text-ink-primary">Semantic Vector Matrix</h3>
+                <p className="text-xs mt-0.5 text-ink-secondary">
                   Compare 1536-dimensional L2-normalized candidate embeddings against the active job description.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setVectorModalCand(candidates[0] || null)}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors shrink-0"
+                className="px-4 py-2 rounded-md text-xs font-medium text-ink-primary bg-accent-teal hover:bg-accent-tealHover transition-colors shrink-0"
               >
                 Inspect Top Candidate Matrix
               </button>
@@ -487,17 +440,13 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer
-        className={`border-t py-4 px-6 text-xs ${
-          isDark ? 'bg-[#09090B] border-zinc-800 text-zinc-500' : 'bg-white border-zinc-200 text-zinc-500'
-        }`}
-      >
+      <footer className="border-t border-line bg-surface-nav py-4 px-6 text-xs text-ink-secondary">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <p>TalentFit · Resume Parsing &amp; Semantic Candidate Scoring</p>
           <p className="flex items-center gap-2">
             <span
               className={`w-2 h-2 rounded-full ${
-                backendStatus.mode === 'supabase' ? 'bg-emerald-500' : 'bg-sky-500'
+                backendStatus.mode === 'supabase' ? 'bg-accent-sage' : 'bg-accent-amber'
               }`}
             />
             <span>

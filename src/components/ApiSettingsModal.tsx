@@ -4,34 +4,23 @@ import { ApiSettings, ThemeMode } from '../types';
 
 interface ApiSettingsModalProps {
   settings: ApiSettings;
-  theme: ThemeMode;
+  theme?: ThemeMode;
   onSave: (newSettings: ApiSettings) => void;
   onClose: () => void;
 }
 
 export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
   settings,
-  theme,
   onSave,
   onClose
 }) => {
-  const isDark = theme === 'dark';
   const [openRouterKey, setOpenRouterKey] = useState(settings.openRouterApiKey);
   const [openRouterModel, setOpenRouterModel] = useState(settings.openRouterModel);
   const [pineconeKey, setPineconeKey] = useState(settings.pineconeApiKey);
   const [useLive, setUseLive] = useState(settings.useLiveApi);
 
-  const modalClass = isDark
-    ? 'bg-[#111113] border-zinc-800 text-zinc-100'
-    : 'bg-white border-zinc-200 text-zinc-950';
-  const insetClass = isDark
-    ? 'bg-[#16161A] border-zinc-800/80'
-    : 'bg-zinc-50 border-zinc-200/80';
-  const inputClass = isDark
-    ? 'bg-[#09090B] text-zinc-100 border-zinc-800 focus:border-blue-500 placeholder:text-zinc-500'
-    : 'bg-white text-zinc-950 border-zinc-300 focus:border-blue-600 placeholder:text-zinc-400';
-  const mutedClass = isDark ? 'text-zinc-400' : 'text-zinc-500';
-  const borderClass = isDark ? 'border-zinc-800' : 'border-zinc-200';
+  const inputClass =
+    'bg-surface-input text-ink-primary border-line focus:border-accent-teal placeholder:text-ink-secondary/60';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,22 +35,18 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className={`${modalClass} border rounded-xl w-full max-w-md overflow-hidden shadow-2xl relative`}>
+    <div className="fixed inset-0 z-50 bg-[#0B1016]/75 flex items-center justify-center p-4">
+      <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-md overflow-hidden shadow-xl relative">
         {/* Header */}
-        <div className={`border-b ${borderClass} px-5 py-4 flex items-center justify-between`}>
-          <div className="flex items-center gap-2 font-semibold text-sm">
-            <Settings className={`w-4 h-4 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+        <div className="bg-surface-nav border-b border-line px-5 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-semibold text-sm text-ink-primary">
+            <Settings className="w-4 h-4 text-accent-sage" />
             <span>Model &amp; Integration Settings</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className={`p-1.5 rounded-lg border transition-colors ${
-              isDark
-                ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border-zinc-800'
-                : 'bg-white hover:bg-zinc-50 text-zinc-500 hover:text-zinc-900 border-zinc-300'
-            }`}
+            className="p-1.5 rounded-md border border-line bg-transparent hover:bg-surface-secondary text-ink-secondary hover:text-ink-primary transition-colors"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -70,10 +55,12 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className={`${insetClass} p-3.5 rounded-xl border flex items-center justify-between gap-3`}>
+          <div className="bg-surface-secondary border border-line p-3.5 rounded-lg flex items-center justify-between gap-3">
             <div>
-              <span className="text-xs font-semibold block">Enable Live OpenRouter Requests</span>
-              <span className={`text-xs block mt-0.5 ${mutedClass}`}>
+              <span className="text-xs font-semibold block text-ink-primary">
+                Enable Live OpenRouter Requests
+              </span>
+              <span className="text-xs block mt-0.5 text-ink-secondary">
                 Run AI resume parsing and semantic assessments live
               </span>
             </div>
@@ -82,12 +69,12 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               type="button"
               onClick={() => setUseLive(!useLive)}
               className={`w-10 h-5 rounded-full transition-colors p-0.5 relative shrink-0 ${
-                useLive ? 'bg-blue-600' : isDark ? 'bg-zinc-700' : 'bg-zinc-300'
+                useLive ? 'bg-accent-teal' : 'bg-[#344250]'
               }`}
               aria-pressed={useLive}
             >
               <div
-                className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
+                className={`w-4 h-4 rounded-full bg-ink-primary shadow-sm transition-transform ${
                   useLive ? 'translate-x-5' : 'translate-x-0'
                 }`}
               />
@@ -95,14 +82,14 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
           </div>
 
           <div>
-            <label className={`text-xs font-medium mb-1.5 flex items-center gap-1.5 ${mutedClass}`}>
-              <Cpu className="w-3.5 h-3.5" />
+            <label className="text-xs font-medium mb-1.5 flex items-center gap-1.5 text-ink-secondary">
+              <Cpu className="w-3.5 h-3.5 text-accent-teal" />
               <span>OpenRouter Model</span>
             </label>
             <select
               value={openRouterModel}
               onChange={(e) => setOpenRouterModel(e.target.value)}
-              className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+              className={`w-full text-xs px-3 py-2 rounded-md border outline-none transition-colors ${inputClass}`}
             >
               <option value="openai/gpt-4o-mini">openai/gpt-4o-mini (Fast &amp; Reliable)</option>
               <option value="anthropic/claude-sonnet-5.5">anthropic/claude-sonnet-5.5</option>
@@ -112,8 +99,8 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
           </div>
 
           <div>
-            <label className={`text-xs font-medium mb-1.5 flex items-center gap-1.5 ${mutedClass}`}>
-              <Key className="w-3.5 h-3.5" />
+            <label className="text-xs font-medium mb-1.5 flex items-center gap-1.5 text-ink-secondary">
+              <Key className="w-3.5 h-3.5 text-accent-sage" />
               <span>OpenRouter API Key</span>
             </label>
             <input
@@ -121,13 +108,13 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               placeholder="sk-or-v1-..."
               value={openRouterKey}
               onChange={(e) => setOpenRouterKey(e.target.value)}
-              className={`w-full text-xs px-3 py-2 rounded-lg border outline-none font-mono transition-colors ${inputClass}`}
+              className={`w-full text-xs px-3 py-2 rounded-md border outline-none font-mono transition-colors ${inputClass}`}
             />
           </div>
 
           <div>
-            <label className={`text-xs font-medium mb-1.5 flex items-center gap-1.5 ${mutedClass}`}>
-              <Database className="w-3.5 h-3.5" />
+            <label className="text-xs font-medium mb-1.5 flex items-center gap-1.5 text-ink-secondary">
+              <Database className="w-3.5 h-3.5 text-accent-amber" />
               <span>Pinecone API Key (Optional)</span>
             </label>
             <input
@@ -135,7 +122,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               placeholder="pcsk_..."
               value={pineconeKey}
               onChange={(e) => setPineconeKey(e.target.value)}
-              className={`w-full text-xs px-3 py-2 rounded-lg border outline-none font-mono transition-colors ${inputClass}`}
+              className={`w-full text-xs px-3 py-2 rounded-md border outline-none font-mono transition-colors ${inputClass}`}
             />
           </div>
 
@@ -143,17 +130,13 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
-                isDark
-                  ? 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800'
-                  : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-50'
-              }`}
+              className="px-3.5 py-2 rounded-md text-xs font-medium border border-line bg-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-secondary transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 rounded-md text-xs font-medium text-ink-primary bg-accent-teal hover:bg-accent-tealHover transition-colors flex items-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Save Settings</span>
