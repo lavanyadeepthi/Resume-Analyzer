@@ -25,7 +25,7 @@ import {
   DEFAULT_API_SETTINGS,
   generateSemanticEmbedding
 } from './services/openRouterService';
-import { evaluateCandidateForJob } from './services/vectorEngine';
+import { evaluateCandidateForJob, calculateCosineSimilarity, isDenseNeuralEmbedding } from './services/vectorEngine';
 import { upsertCandidateToPinecone, queryPineconeForJob } from './services/pineconeService';
 import * as supabaseApi from './services/supabaseApi';
 
@@ -151,11 +151,27 @@ export const App: React.FC = () => {
     const saved = await supabaseApi.createCandidate(newCand);
     setCandidates((prev) => [saved, ...prev.filter((c) => c.id !== saved.id)]);
 
-    // Upsert candidate vector to Pinecone if configured
-    void upsertCandidateToPinecone(saved, apiSettings);
+    // Upsert candidate vector to Pinecone and immediately sync cosine when vector spaces match
+    let matchedPineconeCosine: number | undefined;
+    if (
+      saved.embedding &&
+      selectedJob.embedding &&
+      isDenseNeuralEmbedding(saved.embedding) === isDenseNeuralEmbedding(selectedJob.embedding)
+    ) {
+      matchedPineconeCosine = calculateCosineSimilarity(saved.embedding, selectedJob.embedding);
+    }
 
-    // Baseline semantic score immediately
-    const initialScore = evaluateCandidateForJob(saved, selectedJob);
+    void upsertCandidateToPinecone(saved, apiSettings).then((upserted) => {
+      if (upserted && typeof matchedPineconeCosine === 'number') {
+        setPineconeScores((prev) => ({
+          ...prev,
+          [saved.id]: matchedPineconeCosine!
+        }));
+      }
+    });
+
+    // Baseline semantic score immediately using consistent vector space
+    const initialScore = evaluateCandidateForJob(saved, selectedJob, undefined, matchedPineconeCosine);
     await supabaseApi.upsertScore(initialScore);
     setSavedScores((prev) => ({
       ...prev,
@@ -167,14 +183,19 @@ export const App: React.FC = () => {
     if (apiSettings.useLiveApi && apiSettings.openRouterApiKey.trim()) {
       analyzeResumeWithOpenRouter(saved, selectedJob, apiSettings)
         .then(async (aiRes) => {
-          const enriched = evaluateCandidateForJob(saved, selectedJob, {
-            ...initialScore,
-            aiRationale: aiRes.rationale,
-            suggestedInterviewQuestions: aiRes.questions,
-            matchedSkills: aiRes.matchedSkills || initialScore.matchedSkills,
-            missingSkills: aiRes.missingSkills || initialScore.missingSkills,
-            skillMatchDetails: aiRes.skillMatchDetails || initialScore.skillMatchDetails
-          });
+          const enriched = evaluateCandidateForJob(
+            saved,
+            selectedJob,
+            {
+              ...initialScore,
+              aiRationale: aiRes.rationale,
+              suggestedInterviewQuestions: aiRes.questions,
+              matchedSkills: aiRes.matchedSkills || initialScore.matchedSkills,
+              missingSkills: aiRes.missingSkills || initialScore.missingSkills,
+              skillMatchDetails: aiRes.skillMatchDetails || initialScore.skillMatchDetails
+            },
+            matchedPineconeCosine
+          );
           await supabaseApi.upsertScore(enriched);
           setSavedScores((prev) => ({
             ...prev,

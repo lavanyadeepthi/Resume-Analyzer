@@ -7,7 +7,7 @@ import {
   WorkExperienceItem
 } from '../types';
 import { supabase } from './supabaseClient';
-import { evaluateSkillsSemantically, generateTextEmbedding } from './vectorEngine';
+import { evaluateSkillsSemantically, generateTextEmbedding, termAppearsInText } from './vectorEngine';
 
 export const DEFAULT_OPENROUTER_MODEL = 'openai/gpt-4o-mini';
 
@@ -31,12 +31,15 @@ export interface AiAnalysisResult {
 }
 
 const KNOWN_SKILLS = [
-  'React', 'React.js', 'TypeScript', 'JavaScript', 'ES6', 'HTML5', 'HTML', 'CSS3', 'CSS',
-  'SCSS', 'Tailwind CSS', 'Bootstrap', 'Next.js', 'Redux', 'Node.js', 'Express', 'Python',
-  'FastAPI', 'Django', 'PostgreSQL', 'SQL', 'MySQL', 'MongoDB', 'GraphQL', 'REST API',
-  'Axios', 'Docker', 'Kubernetes', 'AWS', 'GCP', 'Git', 'GitHub', 'CI/CD',
-  'OpenRouter', 'OpenAI API', 'LangChain', 'PyTorch', 'Vector Search', 'Pinecone',
-  'RAG', 'Jest', 'Vitest', 'Cypress', 'Figma', 'Responsive Design', 'Web Vitals', 'Java', 'C++'
+  'React', 'React.js', 'TypeScript', 'JavaScript', 'ES6', 'ES6+', 'HTML5', 'HTML', 'CSS3', 'CSS',
+  'SCSS', 'Sass', 'Tailwind CSS', 'Bootstrap', 'Material UI', 'MUI', 'Chakra UI', 'Shadcn',
+  'Next.js', 'Redux', 'Zustand', 'Vue', 'Angular', 'Svelte', 'Node.js', 'Express', 'Express.js', 'NestJS',
+  'Python', 'FastAPI', 'Django', 'Flask', 'PostgreSQL', 'SQL', 'MySQL', 'SQLite', 'Prisma', 'Supabase',
+  'MongoDB', 'Redis', 'Firebase', 'GraphQL', 'REST API', 'Axios', 'Postman', 'Swagger', 'WebSockets',
+  'Docker', 'Kubernetes', 'AWS', 'GCP', 'Azure', 'Vercel', 'Linux', 'Git', 'GitHub', 'GitLab', 'CI/CD',
+  'GitHub Actions', 'OpenRouter', 'OpenAI API', 'LangChain', 'PyTorch', 'Vector Search', 'Pinecone',
+  'pgvector', 'RAG', 'Jest', 'Vitest', 'Cypress', 'Playwright', 'Figma', 'Responsive Web Design',
+  'Responsive Design', 'State Management', 'Web Vitals', 'Java', 'C++', 'Data Structures', 'Algorithms'
 ];
 
 const embeddingCache = new Map<string, number[]>();
@@ -378,13 +381,31 @@ export function parseResumeTextLocally(rawText: string, overrideName?: string): 
   const githubMatch = rawText.match(/https?:\/\/(?:www\.)?github\.com\/[a-zA-Z0-9_-]+/i);
 
   const lower = rawText.toLowerCase();
-  const extractedSkills = KNOWN_SKILLS.filter((skill) => {
-    const s = skill.toLowerCase();
-    if (s.length <= 3) {
-      return new RegExp(`(?:^|[^a-z0-9])${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[^a-z0-9])`, 'i').test(lower);
+  const matchedKnown = KNOWN_SKILLS.filter((skill) => termAppearsInText(lower, skill));
+
+  // Also capture comma/pipe-separated items explicitly listed under a Skills section
+  const skillsSectionMatch = rawText.match(
+    /(?:^|\n)\s*(?:TECHNICAL\s+SKILLS|CORE\s+SKILLS|SKILLS|TECHNOLOGIES|TECH\s+STACK|COMPETENCIES)\s*:?\s*\n?([\s\S]{1,600}?)(?=\n\s*(?:EXPERIENCE|WORK\s+EXPERIENCE|EMPLOYMENT|PROJECTS|EDUCATION|INTERNSHIP|CERTIFICATIONS|ACHIEVEMENTS|SUMMARY)\b|$)/i
+  );
+  const sectionSkills: string[] = [];
+  if (skillsSectionMatch?.[1]) {
+    const rawItems = skillsSectionMatch[1]
+      .replace(/\b(?:languages|frontend|backend|frameworks|databases|tools|cloud|libraries|other)\s*:\s*/gi, ', ')
+      .split(/[,|\n•·;/]+/)
+      .map((s) => s.replace(/^[-*\s]+/, '').replace(/[.;]+$/, '').trim())
+      .filter((s) => s.length >= 2 && s.length <= 36 && !/\d{4}/.test(s));
+    sectionSkills.push(...rawItems);
+  }
+
+  const seenSkillKeys = new Set<string>();
+  const extractedSkills: string[] = [];
+  for (const s of [...matchedKnown, ...sectionSkills]) {
+    const key = s.toLowerCase();
+    if (!seenSkillKeys.has(key)) {
+      seenSkillKeys.add(key);
+      extractedSkills.push(s);
     }
-    return lower.includes(s);
-  });
+  }
 
   const firstLineName = lines.find(
     (l) =>

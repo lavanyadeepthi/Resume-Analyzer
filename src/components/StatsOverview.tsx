@@ -68,17 +68,17 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
         </div>
       </div>
 
-      {/* Mean Role Fit */}
+      {/* Pool Average Fit */}
       <div className="bg-surface-card border border-line rounded-lg p-5 shadow-sm flex flex-col justify-between transition-colors hover:border-[#334766]">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-ink-secondary">Mean Role Fit</span>
+          <span className="text-xs font-medium text-ink-secondary">Pool Average Fit</span>
           <BarChart3 className="w-4 h-4 text-accent-sage" />
         </div>
         <div className="mt-3">
           <div className="text-2xl font-semibold tracking-tight tabular-nums text-accent-sage">
             {avgScore}%
           </div>
-          <p className="text-xs mt-1 text-ink-secondary">Weighted across active pool</p>
+          <p className="text-xs mt-1 text-ink-secondary">Avg across {scoreList.length} candidates</p>
         </div>
       </div>
     </section>

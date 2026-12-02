@@ -47,7 +47,7 @@ export async function upsertCandidateToPinecone(
 export async function queryPineconeForJob(
   jobEmbedding: number[],
   settings: ApiSettings,
-  topK = 25
+  topK = 100
 ): Promise<Record<string, number> | null> {
   if (!jobEmbedding || jobEmbedding.length === 0) return null;
 
