@@ -27,7 +27,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
   const jobSample = jobVec.slice(0, sampleDimensions);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#050811]/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/70 flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-3xl overflow-hidden shadow-xl relative">
         {/* Header */}
         <div className="bg-surface-nav border-b border-line px-6 py-4 flex items-center justify-between gap-4 text-ink-primary">
@@ -82,7 +82,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
             {/* Candidate Sub-Vector */}
             <div className="bg-surface-secondary border border-line p-4 rounded-lg">
               <div className="text-xs font-medium mb-2.5 flex items-center justify-between">
-                <span className="text-[#9ABCE0] font-semibold">
+                <span className="text-[#C6DEF4] font-semibold">
                   Candidate: {candidate.fullName}
                 </span>
                 <span className="font-mono text-[11px] text-ink-secondary">Vector A</span>
@@ -95,7 +95,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
                       key={idx}
                       className="h-4 rounded-[2px] transition-transform hover:scale-125 cursor-pointer"
                       style={{
-                        backgroundColor: `rgba(44, 94, 138, ${intensity})`
+                        backgroundColor: `rgba(51, 108, 163, ${intensity})`
                       }}
                       title={`Dim ${idx}: ${val.toFixed(4)}`}
                     />
@@ -118,7 +118,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
                       key={idx}
                       className="h-4 rounded-[2px] transition-transform hover:scale-125 cursor-pointer"
                       style={{
-                        backgroundColor: `rgba(69, 160, 122, ${intensity})`
+                        backgroundColor: `rgba(75, 181, 138, ${intensity})`
                       }}
                       title={`Dim ${idx}: ${val.toFixed(4)}`}
                     />

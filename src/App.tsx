@@ -116,8 +116,8 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     document.documentElement.classList.add('dark');
-    document.body.style.backgroundColor = '#0B1120';
-    document.body.style.color = '#EEF2F7';
+    document.body.style.backgroundColor = '#1E293B';
+    document.body.style.color = '#F1F5F9';
   }, []);
 
   // Active Modals

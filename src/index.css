@@ -7,22 +7,22 @@
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* Midnight Navy & Steel Blue Executive Palette */
-    --bg-main: #0B1120;
-    --bg-nav: #0F172A;
-    --bg-card: #141E30;
-    --bg-card-secondary: #1C2940;
-    --bg-input: #0D1424;
+    /* Airy Medium Slate-Blue Executive Palette */
+    --bg-main: #1E293B;
+    --bg-nav: #172030;
+    --bg-card: #263449;
+    --bg-card-secondary: #31425B;
+    --bg-input: #1A2436;
 
-    --accent-primary: #2C5E8A;
-    --accent-primary-hover: #234C70;
-    --color-success: #45A07A;
-    --color-warning: #7CA4C8;
-    --color-danger: #C96B74;
+    --accent-primary: #336CA3;
+    --accent-primary-hover: #295987;
+    --color-success: #4BB58A;
+    --color-warning: #8CB8DF;
+    --color-danger: #DC7882;
 
-    --text-primary: #EEF2F7;
-    --text-secondary: #8FA1B8;
-    --border-color: #233148;
+    --text-primary: #F1F5F9;
+    --text-secondary: #A6B6CC;
+    --border-color: #394B66;
   }
 
   body {
@@ -44,16 +44,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B1120;
+  background: #1E293B;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #233148;
+  background: #394B66;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334766;
+  background: #4B6285;
 }
 
 .grid-cols-32 {
