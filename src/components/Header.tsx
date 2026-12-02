@@ -24,41 +24,45 @@ export const Header: React.FC<HeaderProps> = ({
   const isDark = theme === 'dark';
 
   const tabs: Array<{ id: ActiveTab; label: string; icon: React.ReactNode }> = [
-    { id: 'dashboard', label: 'Pipeline', icon: <LayoutGrid className="w-4 h-4" /> },
-    { id: 'jobs', label: 'Open Roles', icon: <Briefcase className="w-4 h-4" /> },
-    { id: 'vectors', label: 'Similarity Matrix', icon: <SlidersHorizontal className="w-4 h-4" /> }
+    { id: 'dashboard', label: 'Pipeline', icon: <LayoutGrid className="w-3.5 h-3.5" /> },
+    { id: 'jobs', label: 'Open Roles', icon: <Briefcase className="w-3.5 h-3.5" /> },
+    { id: 'vectors', label: 'Similarity Matrix', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> }
   ];
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b transition-colors shadow-sm ${
+      className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors ${
         isDark
-          ? 'bg-[#171B1E] border-[#293036] text-stone-100'
-          : 'bg-[#0F4C5C] border-[#0B3A47] text-white'
+          ? 'bg-[#09090B]/85 border-zinc-800/80 text-zinc-100'
+          : 'bg-white/85 border-zinc-200/80 text-zinc-950'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        {/* Brand Wordmark */}
+        {/* Brand */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-[#E05A36] flex items-center justify-center text-white text-xs font-bold tracking-tight shadow-sm">
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold tracking-tight ${
+              isDark ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900 text-white'
+            }`}
+          >
             TF
           </div>
           <div className="flex items-baseline gap-2.5">
-            <span className="font-bold text-base tracking-tight text-white">TalentFit</span>
+            <span className="font-semibold text-[15px] tracking-tight">TalentFit</span>
             <span
-              className={`hidden sm:inline-block text-xs font-medium border-l pl-2.5 ${
-                isDark ? 'text-teal-300 border-[#293036]' : 'text-teal-100/90 border-white/20'
+              className={`hidden sm:inline-block text-xs border-l pl-2.5 ${
+                isDark ? 'text-zinc-500 border-zinc-800' : 'text-zinc-400 border-zinc-200'
               }`}
             >
-              Recruiting Studio
+              Candidate Intelligence
             </span>
           </div>
         </div>
 
         {/* Navigation Tabs */}
         <nav
-          className={`hidden md:flex items-center gap-1 p-1 rounded-xl ${
-            isDark ? 'bg-[#111417] border border-[#293036]' : 'bg-black/20'
+          className={`hidden md:flex items-center gap-1 p-1 rounded-lg border ${
+            isDark ? 'bg-zinc-900/90 border-zinc-800' : 'bg-zinc-100/80 border-zinc-200/80'
           }`}
         >
           {tabs.map((tab) => {
@@ -67,14 +71,14 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`px-3.5 py-1.5 rounded-lg flex items-center gap-2 text-[13px] font-medium transition-all ${
+                className={`px-3 py-1.5 rounded-md flex items-center gap-2 text-[13px] font-medium transition-all ${
                   isActive
                     ? isDark
-                      ? 'bg-[#0F766E] text-white shadow-sm'
-                      : 'bg-white text-[#0F4C5C] shadow-sm font-semibold'
+                      ? 'bg-zinc-800 text-white shadow-sm'
+                      : 'bg-white text-zinc-950 shadow-sm'
                     : isDark
-                    ? 'text-stone-400 hover:text-stone-100'
-                    : 'text-teal-50/85 hover:text-white hover:bg-white/10'
+                    ? 'text-zinc-400 hover:text-zinc-200'
+                    : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
                 {tab.icon}
@@ -90,34 +94,44 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenVectorVisualizer}
             className={`hidden sm:flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
               isDark
-                ? 'bg-[#1F2529] hover:bg-[#272F34] text-teal-300 border-[#2F3940]'
-                : 'bg-white/15 hover:bg-white/25 text-white border-white/20'
+                ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
+                : 'bg-zinc-50 hover:bg-zinc-100 text-zinc-700 border-zinc-200'
             }`}
             title="Inspect 1536-dimensional embedding matrix"
           >
-            <Database className="w-3.5 h-3.5 text-amber-300" />
+            <Database className={`w-3.5 h-3.5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
             <span className="font-mono text-[11px]">{apiSettings.pineconeIndexName}</span>
           </button>
 
           <button
             onClick={onToggleTheme}
-            className={`p-2 rounded-lg border transition-colors ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
               isDark
-                ? 'bg-[#1F2529] hover:bg-[#272F34] text-amber-300 border-[#2F3940]'
-                : 'bg-white/15 hover:bg-white/25 text-amber-200 border-white/20'
+                ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-800'
+                : 'bg-white hover:bg-zinc-50 text-zinc-700 border-zinc-200'
             }`}
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            title={isDark ? 'Switch to Light Theme' : 'Switch to Classic Dark Theme'}
             aria-label="Toggle color theme"
           >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {isDark ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                <span className="hidden lg:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-zinc-600" />
+                <span className="hidden lg:inline">Dark</span>
+              </>
+            )}
           </button>
 
           <button
             onClick={onOpenSettings}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
               isDark
-                ? 'bg-[#1F2529] hover:bg-[#272F34] text-stone-200 border-[#2F3940]'
-                : 'bg-[#E05A36] hover:bg-[#C94D2C] text-white border-[#C94D2C] shadow-xs'
+                ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-800'
+                : 'bg-white hover:bg-zinc-50 text-zinc-700 border-zinc-200'
             }`}
             title="API & Model Settings"
           >
@@ -130,7 +144,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile Nav */}
       <div
         className={`flex md:hidden border-t px-4 py-1.5 gap-1 overflow-x-auto ${
-          isDark ? 'border-[#293036] bg-[#13171A]' : 'border-white/15 bg-[#0C3F4D]'
+          isDark ? 'border-zinc-800 bg-[#09090B]' : 'border-zinc-200 bg-zinc-50'
         }`}
       >
         {tabs.map((tab) => {
@@ -139,12 +153,14 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               key={tab.id}
               onClick={() => onSelectTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 isActive
                   ? isDark
-                    ? 'bg-[#0F766E] text-white'
-                    : 'bg-white text-[#0F4C5C] font-semibold'
-                  : 'text-teal-50/80 hover:text-white'
+                    ? 'bg-zinc-800 text-white'
+                    : 'bg-zinc-900 text-white'
+                  : isDark
+                  ? 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-zinc-600 hover:text-zinc-950'
               }`}
             >
               {tab.icon}

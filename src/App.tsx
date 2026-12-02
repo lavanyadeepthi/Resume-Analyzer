@@ -110,13 +110,25 @@ export const App: React.FC = () => {
     };
   }, [selectedJob.id, apiSettings.pineconeApiKey, apiSettings.pineconeIndexName]);
 
-  // Theme & Navigation Tabs State
-  const [theme, setTheme] = useState<ThemeMode>('light');
+  // Theme & Navigation Tabs State (persisted in localStorage)
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      const saved = localStorage.getItem('talentfit_theme');
+      return saved === 'dark' || saved === 'light' ? saved : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
 
   useEffect(() => {
-    document.body.style.backgroundColor = theme === 'dark' ? '#111417' : '#FAF7F2';
-    document.body.style.color = theme === 'dark' ? '#F5F5F4' : '#1C1917';
+    try {
+      localStorage.setItem('talentfit_theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
+    document.body.style.backgroundColor = theme === 'dark' ? '#09090B' : '#FAFAFA';
+    document.body.style.color = theme === 'dark' ? '#FAFAFA' : '#09090B';
   }, [theme]);
 
   // Active Modals
@@ -264,9 +276,7 @@ export const App: React.FC = () => {
   return (
     <div
       className={`min-h-screen flex flex-col font-sans transition-colors ${
-        isDark
-          ? 'bg-[#111417] text-stone-100'
-          : 'bg-[#FAF7F2] text-stone-900'
+        isDark ? 'bg-[#09090B] text-zinc-100' : 'bg-[#FAFAFA] text-zinc-950'
       }`}
     >
       {/* Navigation Header */}
@@ -343,15 +353,15 @@ export const App: React.FC = () => {
             />
 
             <div
-              className={`p-6 rounded-2xl border transition-colors ${
+              className={`p-6 rounded-xl border transition-colors ${
                 isDark
-                  ? 'bg-[#171B1E] border-[#293036]'
-                  : 'bg-white border-[#E6DFD3] shadow-[0_2px_10px_rgba(28,25,23,0.04)]'
+                  ? 'bg-[#111113] border-zinc-800/90'
+                  : 'bg-white border-zinc-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
               }`}
             >
               <div className="mb-4">
-                <h3 className="text-base font-bold">All Open Roles</h3>
-                <p className={`text-xs mt-0.5 ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>
+                <h3 className="text-base font-semibold">All Open Roles</h3>
+                <p className={`text-xs mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
                   Select a position to re-score the candidate pipeline against its requirements.
                 </p>
               </div>
@@ -361,38 +371,38 @@ export const App: React.FC = () => {
                   return (
                     <div
                       key={job.id}
-                      className={`p-4 rounded-xl border flex flex-col justify-between transition-all ${
+                      className={`p-4 rounded-xl border flex flex-col justify-between transition-colors ${
                         isSelected
                           ? isDark
-                            ? 'border-teal-600/70 bg-teal-950/30'
-                            : 'border-[#79CBC5] bg-[#ECF8F8] shadow-xs'
+                            ? 'border-blue-500/50 bg-blue-500/10'
+                            : 'border-blue-500/60 bg-blue-50/50'
                           : isDark
-                          ? 'bg-[#121619] border-[#293036]'
-                          : 'bg-[#FAF7F2] border-[#E6DFD3]'
+                          ? 'bg-[#16161A] border-zinc-800'
+                          : 'bg-zinc-50 border-zinc-200/80'
                       }`}
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <h4 className="font-semibold text-sm leading-snug">{job.title}</h4>
                           {isSelected && (
-                            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 bg-[#0F766E] text-white">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0 bg-blue-600 text-white">
                               Active
                             </span>
                           )}
                         </div>
-                        <p className={`text-xs mt-1 ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>
+                        <p className={`text-xs mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
                           {job.department} · {job.location}
                         </p>
                       </div>
 
                       <div
                         className={`mt-4 pt-3 border-t flex items-center justify-between gap-2 ${
-                          isDark ? 'border-[#293036]' : 'border-[#E6DFD3]'
+                          isDark ? 'border-zinc-800' : 'border-zinc-200/80'
                         }`}
                       >
                         <span
                           className={`text-xs font-medium tabular-nums ${
-                            isDark ? 'text-stone-300' : 'text-stone-600'
+                            isDark ? 'text-zinc-300' : 'text-zinc-600'
                           }`}
                         >
                           {job.minExperienceYears}+ yrs experience
@@ -404,8 +414,8 @@ export const App: React.FC = () => {
                               onClick={() => handleDeleteJob(job)}
                               className={`p-1.5 rounded-lg border transition-colors ${
                                 isDark
-                                  ? 'bg-[#22282D] hover:bg-rose-950/60 text-stone-400 hover:text-rose-300 border-[#323B42]'
-                                  : 'bg-white hover:bg-[#FFF1F2] text-stone-400 hover:text-[#E11D48] border-[#DFD7CA]'
+                                  ? 'bg-zinc-900 hover:bg-rose-500/15 text-zinc-400 hover:text-rose-400 border-zinc-800'
+                                  : 'bg-white hover:bg-rose-50 text-zinc-400 hover:text-rose-600 border-zinc-200'
                               }`}
                               title="Delete Role"
                             >
@@ -418,12 +428,12 @@ export const App: React.FC = () => {
                               setSelectedJob(job);
                               setActiveTab('dashboard');
                             }}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                               isSelected
                                 ? isDark
-                                  ? 'bg-[#22282D] text-stone-200 hover:bg-[#2A3238]'
-                                  : 'bg-white text-[#0F766E] border border-[#B6E4E1] hover:bg-[#F3FAFA]'
-                                : 'bg-[#E05A36] hover:bg-[#C94D2C] text-white shadow-xs'
+                                  ? 'bg-zinc-800 text-zinc-200 hover:bg-zinc-700'
+                                  : 'bg-white text-zinc-800 border border-zinc-300 hover:bg-zinc-50'
+                                : 'bg-blue-600 hover:bg-blue-500 text-white'
                             }`}
                           >
                             {isSelected ? 'View Pipeline' : 'Set Active'}
@@ -442,22 +452,22 @@ export const App: React.FC = () => {
         {activeTab === 'vectors' && (
           <div className="space-y-4">
             <div
-              className={`p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+              className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
                 isDark
-                  ? 'bg-[#171B1E] border-[#293036]'
-                  : 'bg-white border-[#E6DFD3] shadow-[0_2px_10px_rgba(28,25,23,0.04)]'
+                  ? 'bg-[#111113] border-zinc-800/90'
+                  : 'bg-white border-zinc-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
               }`}
             >
               <div>
-                <h3 className="text-base font-bold">Semantic Vector Matrix</h3>
-                <p className={`text-xs mt-0.5 ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>
+                <h3 className="text-base font-semibold">Semantic Vector Matrix</h3>
+                <p className={`text-xs mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
                   Compare 1536-dimensional L2-normalized candidate embeddings against the active job description.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setVectorModalCand(candidates[0] || null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] transition-colors shrink-0 shadow-xs"
+                className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors shrink-0"
               >
                 Inspect Top Candidate Matrix
               </button>
@@ -479,7 +489,7 @@ export const App: React.FC = () => {
       {/* Footer */}
       <footer
         className={`border-t py-4 px-6 text-xs ${
-          isDark ? 'bg-[#171B1E] border-[#293036] text-stone-400' : 'bg-[#F3EFE8] border-[#E6DFD3] text-stone-600'
+          isDark ? 'bg-[#09090B] border-zinc-800 text-zinc-500' : 'bg-white border-zinc-200 text-zinc-500'
         }`}
       >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">

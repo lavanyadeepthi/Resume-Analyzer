@@ -29,37 +29,31 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
   const jobSample = jobVec.slice(0, sampleDimensions);
 
   const modalClass = isDark
-    ? 'bg-[#171B1E] border-[#293036] text-stone-100'
-    : 'bg-white border-[#E6DFD3] text-stone-900';
+    ? 'bg-[#111113] border-zinc-800 text-zinc-100'
+    : 'bg-white border-zinc-200 text-zinc-950';
   const insetClass = isDark
-    ? 'bg-[#111417] border-[#293036]'
-    : 'bg-[#FAF7F2] border-[#EAE3D7]';
-  const mutedClass = isDark ? 'text-stone-400' : 'text-stone-500';
-  const borderClass = isDark ? 'border-[#293036]' : 'border-[#EAE3D7]';
+    ? 'bg-[#16161A] border-zinc-800/80'
+    : 'bg-zinc-50 border-zinc-200/80';
+  const mutedClass = isDark ? 'text-zinc-400' : 'text-zinc-500';
+  const borderClass = isDark ? 'border-zinc-800' : 'border-zinc-200';
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
-      <div className={`${modalClass} border rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl relative`}>
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className={`${modalClass} border rounded-xl w-full max-w-3xl overflow-hidden shadow-2xl relative`}>
         {/* Header */}
-        <div
-          className={`border-b ${borderClass} px-6 py-4 flex items-center justify-between gap-4 ${
-            isDark
-              ? 'bg-[#1C2124]'
-              : 'bg-gradient-to-r from-[#F5F1FE] via-[#FAF7F2] to-white'
-          }`}
-        >
+        <div className={`border-b ${borderClass} px-6 py-4 flex items-center justify-between gap-4`}>
           <div className="flex items-center gap-3">
             <div
-              className={`p-2 rounded-xl border ${
+              className={`p-2 rounded-lg border ${
                 isDark
-                  ? 'bg-violet-950/60 text-violet-300 border-violet-800/70'
-                  : 'bg-[#E8DFFD] text-[#6D28D9] border-[#D2C2FA]'
+                  ? 'bg-zinc-900 text-blue-400 border-zinc-800'
+                  : 'bg-blue-50 text-blue-600 border-blue-200/80'
               }`}
             >
               <Database className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold">Embedding Similarity Matrix</h3>
+              <h3 className="text-base font-semibold">Embedding Similarity Matrix</h3>
               <p className={`text-xs ${mutedClass}`}>
                 1536-dimensional L2-normalized vector comparison
               </p>
@@ -69,10 +63,10 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className={`p-1.5 rounded-xl border transition-colors ${
+            className={`p-1.5 rounded-lg border transition-colors ${
               isDark
-                ? 'bg-[#22282D] hover:bg-[#2A3238] text-stone-400 hover:text-stone-200 border-[#323B42]'
-                : 'bg-white hover:bg-[#FAF7F2] text-stone-500 hover:text-stone-900 border-[#D8CFC2]'
+                ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border-zinc-800'
+                : 'bg-white hover:bg-zinc-50 text-zinc-500 hover:text-zinc-900 border-zinc-300'
             }`}
             aria-label="Close modal"
           >
@@ -90,7 +84,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
               <span className={`text-xs font-medium block ${mutedClass}`}>Cosine Similarity</span>
               <code
                 className={`text-xs font-mono mt-0.5 block ${
-                  isDark ? 'text-violet-300' : 'text-[#6D28D9]'
+                  isDark ? 'text-zinc-300' : 'text-zinc-700'
                 }`}
               >
                 cos(A, B) = (A · B) / (||A|| × ||B||)
@@ -98,16 +92,14 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
             </div>
 
             <div
-              className={`flex items-center gap-3 px-4 py-2 rounded-xl border ${
-                isDark ? 'bg-[#14211B] border-[#223E30]' : 'bg-[#ECFDF3] border-[#B7F0CE]'
+              className={`flex items-center gap-3 px-4 py-2 rounded-lg border ${
+                isDark ? 'bg-[#111113] border-zinc-800' : 'bg-white border-zinc-200'
               }`}
             >
-              <span className={`text-xs font-semibold ${isDark ? 'text-emerald-300' : 'text-[#065F46]'}`}>
-                Similarity
-              </span>
+              <span className={`text-xs ${mutedClass}`}>Score</span>
               <span
-                className={`text-lg font-mono font-bold tabular-nums ${
-                  isDark ? 'text-emerald-400' : 'text-[#047857]'
+                className={`text-lg font-mono font-semibold tabular-nums ${
+                  isDark ? 'text-emerald-400' : 'text-emerald-600'
                 }`}
               >
                 {cosineScore.toFixed(4)}
@@ -118,14 +110,14 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
           {/* Matrix Heatmap */}
           <div className="space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold">First 64 Dimensions Sample</span>
+              <span className="font-medium">First 64 Dimensions Sample</span>
               <span className={`font-mono ${mutedClass}`}>L2 Norm = 1.0000</span>
             </div>
 
             {/* Candidate Sub-Vector */}
             <div className={`${insetClass} p-4 rounded-xl border`}>
-              <div className="text-xs font-semibold mb-2.5 flex items-center justify-between">
-                <span className={isDark ? 'text-orange-300' : 'text-[#C2410C]'}>
+              <div className="text-xs font-medium mb-2.5 flex items-center justify-between">
+                <span className={isDark ? 'text-blue-400' : 'text-blue-600'}>
                   Candidate: {candidate.fullName}
                 </span>
                 <span className={`font-mono text-[11px] ${mutedClass}`}>Vector A</span>
@@ -136,11 +128,11 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
                   return (
                     <div
                       key={idx}
-                      className="h-4 rounded-[3px] transition-transform hover:scale-125 cursor-pointer"
+                      className="h-4 rounded-[2px] transition-transform hover:scale-125 cursor-pointer"
                       style={{
                         backgroundColor: isDark
-                          ? `rgba(251, 146, 60, ${intensity})`
-                          : `rgba(224, 90, 54, ${intensity})`
+                          ? `rgba(96, 165, 250, ${intensity})`
+                          : `rgba(37, 99, 235, ${intensity})`
                       }}
                       title={`Dim ${idx}: ${val.toFixed(4)}`}
                     />
@@ -151,8 +143,8 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
 
             {/* Job Sub-Vector */}
             <div className={`${insetClass} p-4 rounded-xl border`}>
-              <div className="text-xs font-semibold mb-2.5 flex items-center justify-between">
-                <span className={isDark ? 'text-teal-300' : 'text-[#0F766E]'}>
+              <div className="text-xs font-medium mb-2.5 flex items-center justify-between">
+                <span className={isDark ? 'text-emerald-400' : 'text-emerald-600'}>
                   Role: {job.title}
                 </span>
                 <span className={`font-mono text-[11px] ${mutedClass}`}>Vector B</span>
@@ -163,11 +155,11 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
                   return (
                     <div
                       key={idx}
-                      className="h-4 rounded-[3px] transition-transform hover:scale-125 cursor-pointer"
+                      className="h-4 rounded-[2px] transition-transform hover:scale-125 cursor-pointer"
                       style={{
                         backgroundColor: isDark
-                          ? `rgba(45, 212, 191, ${intensity})`
-                          : `rgba(15, 118, 110, ${intensity})`
+                          ? `rgba(52, 211, 153, ${intensity})`
+                          : `rgba(16, 185, 129, ${intensity})`
                       }}
                       title={`Dim ${idx}: ${val.toFixed(4)}`}
                     />

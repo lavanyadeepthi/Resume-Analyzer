@@ -44,13 +44,13 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
   const [directName, setDirectName] = useState('');
 
   const cardClass = isDark
-    ? 'bg-[#171B1E] border-[#293036] text-stone-100'
-    : 'bg-white border-[#E6DFD3] text-stone-900 shadow-[0_2px_10px_rgba(28,25,23,0.04)]';
+    ? 'bg-[#111113] border-zinc-800/90 text-zinc-100'
+    : 'bg-white border-zinc-200/90 text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.04)]';
 
-  const mutedClass = isDark ? 'text-stone-400' : 'text-stone-500';
+  const mutedClass = isDark ? 'text-zinc-400' : 'text-zinc-500';
   const inputClass = isDark
-    ? 'bg-[#111417] text-stone-100 border-[#303840] focus:border-teal-500 placeholder:text-stone-500'
-    : 'bg-white text-stone-900 border-[#D8CFC2] focus:border-[#0F766E] placeholder:text-stone-400';
+    ? 'bg-[#09090B] text-zinc-100 border-zinc-800 focus:border-blue-500 placeholder:text-zinc-500'
+    : 'bg-white text-zinc-950 border-zinc-300 focus:border-blue-600 placeholder:text-zinc-400';
 
   const buildCandidateFromRawText = async (
     text: string,
@@ -166,34 +166,34 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
   };
 
   return (
-    <div className={`${cardClass} border rounded-2xl overflow-hidden h-full flex flex-col justify-between transition-colors`}>
+    <div className={`${cardClass} border rounded-xl p-6 h-full flex flex-col justify-between transition-colors`}>
       <div>
-        {/* Accent Header Band */}
+        {/* Card Header */}
         <div
-          className={`px-6 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            isDark
-              ? 'border-[#293036] bg-[#1C2124]'
-              : 'border-[#EAE3D7] bg-gradient-to-r from-[#ECF8F8] via-[#F5FBFB] to-white'
+          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b ${
+            isDark ? 'border-zinc-800' : 'border-zinc-200/80'
           }`}
         >
           <div>
-            <span className={`text-xs font-semibold block ${isDark ? 'text-teal-300' : 'text-[#0F766E]'}`}>
-              Candidate Intake
-            </span>
-            <h3 className="text-base font-bold mt-0.5">Add Resume to Pipeline</h3>
+            <span className={`text-xs font-medium block ${mutedClass}`}>Candidate Intake</span>
+            <h3 className="text-base font-semibold mt-0.5">Add Resume to Pipeline</h3>
           </div>
 
           {/* Segmented Mode Switch */}
           <div
-            className={`inline-flex items-center p-1 rounded-xl border self-start sm:self-auto ${
-              isDark ? 'bg-[#111417] border-[#293036]' : 'bg-white border-[#DFD7CA] shadow-xs'
+            className={`inline-flex items-center p-1 rounded-lg border self-start sm:self-auto ${
+              isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100/80 border-zinc-200/80'
             }`}
           >
             <button
               type="button"
               onClick={() => switchTab('file')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
-                activeTab === 'file' ? 'bg-[#0F766E] text-white shadow-xs' : mutedClass
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                activeTab === 'file'
+                  ? isDark
+                    ? 'bg-zinc-800 text-white shadow-sm'
+                    : 'bg-white text-zinc-950 shadow-sm'
+                  : mutedClass
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
@@ -203,8 +203,12 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
             <button
               type="button"
               onClick={() => switchTab('gdrive')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
-                activeTab === 'gdrive' ? 'bg-[#0F766E] text-white shadow-xs' : mutedClass
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                activeTab === 'gdrive'
+                  ? isDark
+                    ? 'bg-zinc-800 text-white shadow-sm'
+                    : 'bg-white text-zinc-950 shadow-sm'
+                  : mutedClass
               }`}
             >
               <Link2 className="w-3.5 h-3.5" />
@@ -214,8 +218,12 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
             <button
               type="button"
               onClick={() => switchTab('direct')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
-                activeTab === 'direct' ? 'bg-[#0F766E] text-white shadow-xs' : mutedClass
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                activeTab === 'direct'
+                  ? isDark
+                    ? 'bg-zinc-800 text-white shadow-sm'
+                    : 'bg-white text-zinc-950 shadow-sm'
+                  : mutedClass
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -224,219 +232,217 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
           </div>
         </div>
 
-        <div className="p-6 pt-4">
-          {successMessage && (
-            <div
-              className={`mb-4 px-3 py-2.5 rounded-xl border text-xs flex items-center gap-2 ${
-                isDark
-                  ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300'
-                  : 'bg-[#ECFDF3] border-[#B7F0CE] text-[#065F46]'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#059669]" />
-              <span>{successMessage}</span>
-            </div>
-          )}
+        {successMessage && (
+          <div
+            className={`mt-4 px-3 py-2.5 rounded-lg border text-xs flex items-center gap-2 ${
+              isDark
+                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+            }`}
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{successMessage}</span>
+          </div>
+        )}
 
-          {errorMessage && (
-            <div
-              className={`mb-4 px-3 py-2.5 rounded-xl border text-xs flex items-start gap-2 ${
-                isDark
-                  ? 'bg-rose-950/40 border-rose-800/60 text-rose-300'
-                  : 'bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]'
-              }`}
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#E11D48]" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+        {errorMessage && (
+          <div
+            className={`mt-4 px-3 py-2.5 rounded-lg border text-xs flex items-start gap-2 ${
+              isDark
+                ? 'bg-rose-500/10 border-rose-500/20 text-rose-400'
+                : 'bg-rose-50 border-rose-200 text-rose-700'
+            }`}
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
 
-          {activeTab === 'file' && (
-            <form onSubmit={handleFileUpload} className="space-y-3.5">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-                <div className="md:col-span-2">
-                  <label className={`text-xs font-medium mb-1.5 block ${mutedClass}`}>
-                    Resume File (.pdf, .txt, .md)
-                  </label>
-                  <label
-                    className={`flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-dashed cursor-pointer text-xs transition-colors ${
-                      isDark
-                        ? 'bg-[#111417] border-teal-700/70 hover:border-teal-500 text-stone-300'
-                        : 'bg-[#F3FAFA] border-[#8DD3CE] hover:border-[#0F766E] text-stone-700'
+        {activeTab === 'file' && (
+          <form onSubmit={handleFileUpload} className="mt-4 space-y-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div className="md:col-span-2">
+                <label className={`text-xs font-medium mb-1.5 block ${mutedClass}`}>
+                  Resume File (.pdf, .txt, .md)
+                </label>
+                <label
+                  className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-dashed cursor-pointer text-xs transition-colors ${
+                    isDark
+                      ? 'bg-[#09090B] border-zinc-700 hover:border-blue-500 text-zinc-300'
+                      : 'bg-zinc-50 border-zinc-300 hover:border-blue-500 text-zinc-700'
+                  }`}
+                >
+                  <span className="truncate">
+                    {selectedFile ? selectedFile.name : 'Choose a PDF or text resume...'}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[11px] font-medium shrink-0 ${
+                      isDark ? 'bg-zinc-800 text-zinc-200' : 'bg-zinc-200/80 text-zinc-800'
                     }`}
                   >
-                    <span className="truncate">
-                      {selectedFile ? selectedFile.name : 'Choose a PDF or text resume...'}
-                    </span>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold shrink-0 ${
-                        isDark ? 'bg-teal-950 text-teal-300' : 'bg-[#D3F0EF] text-[#0F5E59]'
-                      }`}
-                    >
-                      Browse
-                    </span>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".pdf,.txt,.md,application/pdf,text/plain"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0] || null;
-                        setSelectedFile(f);
-                        setErrorMessage(null);
-                      }}
-                    />
-                  </label>
-                </div>
-
-                <div>
-                  <label className={`text-xs font-medium mb-1.5 block ${mutedClass}`}>
-                    Name Override (Optional)
-                  </label>
+                    Browse
+                  </span>
                   <input
-                    type="text"
-                    placeholder="Auto-detected from PDF"
-                    value={fileCandidateName}
-                    onChange={(e) => setFileCandidateName(e.target.value)}
-                    className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.txt,.md,application/pdf,text/plain"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] || null;
+                      setSelectedFile(f);
+                      setErrorMessage(null);
+                    }}
                   />
-                </div>
+                </label>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                <span className={`text-xs ${mutedClass}`}>
-                  Extracts actual resume text, computes 1536-dim embeddings, and evaluates semantic skill fit.
-                </span>
-
-                <button
-                  type="submit"
-                  disabled={isLoading || !selectedFile}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] shadow-xs transition-all disabled:opacity-50 shrink-0"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Parsing PDF...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Parse &amp; Score PDF</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {activeTab === 'gdrive' && (
-            <form onSubmit={handleDriveParse} className="space-y-3.5">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="md:col-span-2">
-                  <label className={`text-xs font-medium mb-1.5 block ${mutedClass}`}>
-                    Public Google Drive / Docs Link
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="url"
-                      placeholder="https://drive.google.com/file/d/..."
-                      value={driveUrl}
-                      onChange={(e) => setDriveUrl(e.target.value)}
-                      className={`w-full text-xs pl-8 pr-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
-                      required
-                    />
-                    <Link2 className={`w-3.5 h-3.5 absolute left-2.5 top-2.5 ${mutedClass}`} />
-                  </div>
-                </div>
-
-                <div>
-                  <label className={`text-xs font-medium mb-1.5 block ${mutedClass}`}>
-                    Name Override (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Auto-detected from file"
-                    value={candidateName}
-                    onChange={(e) => setCandidateName(e.target.value)}
-                    className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                <span className={`text-xs ${mutedClass}`}>
-                  Requires Drive sharing set to &ldquo;Anyone with the link&rdquo;.
-                </span>
-
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] shadow-xs transition-all disabled:opacity-50 shrink-0"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Reading Drive File...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Import Candidate</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {activeTab === 'direct' && (
-            <form onSubmit={handleDirectParse} className="space-y-3">
               <div>
-                <label className={`text-xs font-medium mb-1 block ${mutedClass}`}>
-                  Candidate Name (Optional — auto-detected if omitted)
+                <label className={`text-xs font-medium mb-1.5 block ${mutedClass}`}>
+                  Name Override (Optional)
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Deepthi Kona"
-                  value={directName}
-                  onChange={(e) => setDirectName(e.target.value)}
-                  className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
+                  placeholder="Auto-detected from PDF"
+                  value={fileCandidateName}
+                  onChange={(e) => setFileCandidateName(e.target.value)}
+                  className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
                 />
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <span className={`text-xs ${mutedClass}`}>
+                Extracts actual resume text, computes 1536-dim embeddings, and evaluates semantic skill fit.
+              </span>
+
+              <button
+                type="submit"
+                disabled={isLoading || !selectedFile}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors disabled:opacity-50 shrink-0"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Parsing PDF...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Parse &amp; Score PDF</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {activeTab === 'gdrive' && (
+          <form onSubmit={handleDriveParse} className="mt-4 space-y-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="md:col-span-2">
+                <label className={`text-xs font-medium mb-1.5 block ${mutedClass}`}>
+                  Public Google Drive / Docs Link
+                </label>
+                <div className="relative">
+                  <input
+                    type="url"
+                    placeholder="https://drive.google.com/file/d/..."
+                    value={driveUrl}
+                    onChange={(e) => setDriveUrl(e.target.value)}
+                    className={`w-full text-xs pl-8 pr-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                    required
+                  />
+                  <Link2 className={`w-3.5 h-3.5 absolute left-2.5 top-2.5 ${mutedClass}`} />
+                </div>
               </div>
 
               <div>
-                <label className={`text-xs font-medium mb-1 block ${mutedClass}`}>Resume Content</label>
-                <textarea
-                  placeholder="Paste plain text from your resume or CV..."
-                  value={rawText}
-                  onChange={(e) => setRawText(e.target.value)}
-                  className={`w-full h-20 text-xs p-2.5 rounded-xl border outline-none resize-none transition-colors ${inputClass}`}
-                  required
+                <label className={`text-xs font-medium mb-1.5 block ${mutedClass}`}>
+                  Name Override (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Auto-detected from file"
+                  value={candidateName}
+                  onChange={(e) => setCandidateName(e.target.value)}
+                  className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
                 />
               </div>
+            </div>
 
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] shadow-xs transition-all disabled:opacity-50"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Parsing &amp; Scoring...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Parse &amp; Score Resume</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <span className={`text-xs ${mutedClass}`}>
+                Requires Drive sharing set to &ldquo;Anyone with the link&rdquo;.
+              </span>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors disabled:opacity-50 shrink-0"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Reading Drive File...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Import Candidate</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {activeTab === 'direct' && (
+          <form onSubmit={handleDirectParse} className="mt-4 space-y-3">
+            <div>
+              <label className={`text-xs font-medium mb-1 block ${mutedClass}`}>
+                Candidate Name (Optional — auto-detected if omitted)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Deepthi Kona"
+                value={directName}
+                onChange={(e) => setDirectName(e.target.value)}
+                className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+              />
+            </div>
+
+            <div>
+              <label className={`text-xs font-medium mb-1 block ${mutedClass}`}>Resume Content</label>
+              <textarea
+                placeholder="Paste plain text from your resume or CV..."
+                value={rawText}
+                onChange={(e) => setRawText(e.target.value)}
+                className={`w-full h-20 text-xs p-2.5 rounded-lg border outline-none resize-none transition-colors ${inputClass}`}
+                required
+              />
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors disabled:opacity-50"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Parsing &amp; Scoring...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Parse &amp; Score Resume</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

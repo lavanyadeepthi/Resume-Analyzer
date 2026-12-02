@@ -34,16 +34,14 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
   const [description, setDescription] = useState('');
 
   const cardClass = isDark
-    ? 'bg-[#171B1E] border-[#293036] text-stone-100'
-    : 'bg-white border-[#E6DFD3] text-stone-900 shadow-[0_2px_10px_rgba(28,25,23,0.04)]';
+    ? 'bg-[#111113] border-zinc-800/90 text-zinc-100'
+    : 'bg-white border-zinc-200/90 text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.04)]';
 
-  const mutedClass = isDark ? 'text-stone-400' : 'text-stone-500';
-  const insetClass = isDark
-    ? 'bg-[#121619] border-[#293036]'
-    : 'bg-[#FBF9F5] border-[#EAE3D7]';
+  const mutedClass = isDark ? 'text-zinc-400' : 'text-zinc-500';
+  const insetClass = isDark ? 'bg-[#16161A] border-zinc-800/80' : 'bg-zinc-50 border-zinc-200/80';
   const inputClass = isDark
-    ? 'bg-[#111417] text-stone-100 border-[#303840] focus:border-teal-500 placeholder:text-stone-500'
-    : 'bg-white text-stone-900 border-[#D8CFC2] focus:border-[#0F766E] placeholder:text-stone-400';
+    ? 'bg-[#09090B] text-zinc-100 border-zinc-800 focus:border-blue-500 placeholder:text-zinc-500'
+    : 'bg-white text-zinc-950 border-zinc-300 focus:border-blue-600 placeholder:text-zinc-400';
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,21 +82,17 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
   };
 
   return (
-    <div className={`${cardClass} border rounded-2xl overflow-hidden h-full flex flex-col justify-between transition-colors`}>
+    <div className={`${cardClass} border rounded-xl p-6 h-full flex flex-col justify-between transition-colors`}>
       <div>
-        {/* Warm Editorial Header Band */}
+        {/* Card Header */}
         <div
-          className={`px-6 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            isDark
-              ? 'border-[#293036] bg-[#1C2124]'
-              : 'border-[#EAE3D7] bg-gradient-to-r from-[#FFF6EE] via-[#FFFBF7] to-white'
+          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b ${
+            isDark ? 'border-zinc-800' : 'border-zinc-200/80'
           }`}
         >
           <div className="min-w-0">
-            <span className={`text-xs font-semibold block ${isDark ? 'text-orange-300' : 'text-[#C2410C]'}`}>
-              Target Position
-            </span>
-            <h2 className="text-base font-bold truncate mt-0.5">{selectedJob.title}</h2>
+            <span className={`text-xs font-medium block ${mutedClass}`}>Target Position</span>
+            <h2 className="text-base font-semibold truncate mt-0.5">{selectedJob.title}</h2>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -107,10 +101,10 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
               <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
+                className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                   isDark
-                    ? 'bg-[#22282D] hover:bg-[#2A3238] text-stone-200 border-[#323B42]'
-                    : 'bg-white hover:bg-[#FAF7F2] text-stone-700 border-[#D8CFC2] shadow-xs'
+                    ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-800'
+                    : 'bg-white hover:bg-zinc-50 text-zinc-700 border-zinc-200'
                 }`}
               >
                 <span className="truncate max-w-[140px]">Switch Role</span>
@@ -121,11 +115,11 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                 <div
                   className={`absolute right-0 mt-1.5 w-72 border rounded-xl shadow-xl z-40 py-1.5 ${
                     isDark
-                      ? 'bg-[#171B1E] border-[#293036] text-stone-200'
-                      : 'bg-white border-[#E6DFD3] text-stone-800'
+                      ? 'bg-[#16161A] border-zinc-800 text-zinc-200'
+                      : 'bg-white border-zinc-200 text-zinc-800'
                   }`}
                 >
-                  <div className={`px-3 py-1 text-[11px] font-semibold ${mutedClass}`}>
+                  <div className={`px-3 py-1 text-[11px] font-medium ${mutedClass}`}>
                     Open Positions
                   </div>
                   {jobs.map((job) => {
@@ -141,11 +135,11 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                         className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${
                           active
                             ? isDark
-                              ? 'bg-teal-950/60 text-teal-300 font-semibold'
-                              : 'bg-[#ECF8F8] text-[#0F766E] font-semibold'
+                              ? 'bg-blue-500/15 text-blue-400 font-medium'
+                              : 'bg-blue-50 text-blue-600 font-medium'
                             : isDark
-                            ? 'hover:bg-[#1E2429] text-stone-300'
-                            : 'hover:bg-[#FAF7F2] text-stone-700'
+                            ? 'hover:bg-zinc-800/70 text-zinc-300'
+                            : 'hover:bg-zinc-50 text-zinc-700'
                         }`}
                       >
                         <div className="min-w-0">
@@ -154,7 +148,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                             {job.department} · {job.location}
                           </div>
                         </div>
-                        {active && <Check className="w-3.5 h-3.5 shrink-0 text-[#0F766E]" />}
+                        {active && <Check className="w-3.5 h-3.5 shrink-0 text-blue-500" />}
                       </button>
                     );
                   })}
@@ -165,7 +159,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
             <button
               type="button"
               onClick={() => setIsCreating(!isCreating)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#E05A36] hover:bg-[#C94D2C] shadow-xs transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{isCreating ? 'Close' : 'New Role'}</span>
@@ -173,190 +167,188 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
           </div>
         </div>
 
-        <div className="p-6 pt-4">
-          {!isCreating ? (
-            <div className="space-y-4">
-              {/* Role Metadata */}
-              <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-xs ${mutedClass}`}>
-                <span className="inline-flex items-center gap-1.5">
-                  <Building2 className={`w-3.5 h-3.5 ${isDark ? 'text-orange-300' : 'text-[#E05A36]'}`} />
-                  {selectedJob.department}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className={`w-3.5 h-3.5 ${isDark ? 'text-teal-300' : 'text-[#0F766E]'}`} />
-                  {selectedJob.location}
-                </span>
-                <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <Clock className={`w-3.5 h-3.5 ${isDark ? 'text-amber-300' : 'text-amber-600'}`} />
-                  {selectedJob.minExperienceYears}+ years minimum
-                </span>
-              </div>
+        {!isCreating ? (
+          <div className="mt-4 space-y-4">
+            {/* Role Metadata */}
+            <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-xs ${mutedClass}`}>
+              <span className="inline-flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5" />
+                {selectedJob.department}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5" />
+                {selectedJob.location}
+              </span>
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Clock className="w-3.5 h-3.5" />
+                {selectedJob.minExperienceYears}+ years minimum
+              </span>
+            </div>
 
-              {/* Required Skills */}
-              <div>
-                <span className={`text-xs font-semibold block mb-2 ${mutedClass}`}>
-                  Required Qualifications
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedJob.requiredSkills.map((skill, idx) => (
-                    <span
-                      key={idx}
-                      className={`text-xs font-medium px-2.5 py-1 rounded-lg border ${
-                        isDark
-                          ? 'bg-teal-950/40 text-teal-200 border-teal-800/60'
-                          : 'bg-[#F0F9F8] text-[#0F5E59] border-[#CBEBE8]'
-                      }`}
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Scoring Matrix Weights Bar */}
-              <div className={`p-3.5 rounded-xl border ${insetClass}`}>
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-semibold">Scoring Weights</span>
-                  <span className={`text-[11px] ${mutedClass}`}>100% total</span>
-                </div>
-
-                <div className="h-2.5 w-full rounded-full overflow-hidden flex gap-0.5">
-                  <div
-                    style={{ width: `${selectedJob.weights.technicalSkills}%` }}
-                    className="bg-[#0F766E]"
-                    title={`Technical Skills: ${selectedJob.weights.technicalSkills}%`}
-                  />
-                  <div
-                    style={{ width: `${selectedJob.weights.experience}%` }}
-                    className="bg-[#E05A36]"
-                    title={`Experience: ${selectedJob.weights.experience}%`}
-                  />
-                  <div
-                    style={{ width: `${selectedJob.weights.softSkills}%` }}
-                    className="bg-[#7C3AED]"
-                    title={`Soft Skills: ${selectedJob.weights.softSkills}%`}
-                  />
-                  <div
-                    style={{ width: `${selectedJob.weights.education}%` }}
-                    className="bg-[#D97706]"
-                    title={`Education: ${selectedJob.weights.education}%`}
-                  />
-                </div>
-
-                <div className={`mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-medium tabular-nums ${mutedClass}`}>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#0F766E]" />
-                    <span>Tech {selectedJob.weights.technicalSkills}%</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#E05A36]" />
-                    <span>Exp {selectedJob.weights.experience}%</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#7C3AED]" />
-                    <span>Soft {selectedJob.weights.softSkills}%</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" />
-                    <span>Edu {selectedJob.weights.education}%</span>
-                  </div>
-                </div>
+            {/* Required Skills */}
+            <div>
+              <span className={`text-xs font-medium block mb-2 ${mutedClass}`}>
+                Required Qualifications
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedJob.requiredSkills.map((skill, idx) => (
+                  <span
+                    key={idx}
+                    className={`text-xs font-medium px-2.5 py-1 rounded-md border ${
+                      isDark
+                        ? 'bg-zinc-900 text-zinc-300 border-zinc-800'
+                        : 'bg-zinc-100/80 text-zinc-700 border-zinc-200/80'
+                    }`}
+                  >
+                    {skill}
+                  </span>
+                ))}
               </div>
             </div>
-          ) : (
-            <form onSubmit={handleCreateSubmit} className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Job Title</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Frontend Developer – React.js"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Department</label>
-                  <input
-                    type="text"
-                    placeholder="Engineering"
-                    value={department}
-                    onChange={(e) => setDepartment(e.target.value)}
-                    className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
-                  />
-                </div>
+
+            {/* Scoring Matrix Weights Bar */}
+            <div className={`p-3.5 rounded-lg border ${insetClass}`}>
+              <div className="flex items-center justify-between text-xs mb-2">
+                <span className="font-medium">Scoring Weights</span>
+                <span className={`text-[11px] ${mutedClass}`}>100% total</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Location</label>
-                  <input
-                    type="text"
-                    placeholder="Remote"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
-                  />
-                </div>
-                <div>
-                  <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Min Years</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="20"
-                    value={minExp}
-                    onChange={(e) => setMinExp(e.target.value)}
-                    className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
-                  />
-                </div>
-                <div>
-                  <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Key Skills</label>
-                  <input
-                    type="text"
-                    placeholder="React, TypeScript..."
-                    value={skillsStr}
-                    onChange={(e) => setSkillsStr(e.target.value)}
-                    className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Role Description</label>
-                <textarea
-                  placeholder="Summarize responsibilities and core requirements..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className={`w-full h-20 text-xs p-2.5 rounded-xl border outline-none resize-none transition-colors ${inputClass}`}
-                  required
+              <div className="h-2 w-full rounded-full overflow-hidden flex gap-0.5">
+                <div
+                  style={{ width: `${selectedJob.weights.technicalSkills}%` }}
+                  className="bg-blue-600"
+                  title={`Technical Skills: ${selectedJob.weights.technicalSkills}%`}
+                />
+                <div
+                  style={{ width: `${selectedJob.weights.experience}%` }}
+                  className="bg-emerald-500"
+                  title={`Experience: ${selectedJob.weights.experience}%`}
+                />
+                <div
+                  style={{ width: `${selectedJob.weights.softSkills}%` }}
+                  className={isDark ? 'bg-zinc-500' : 'bg-zinc-400'}
+                  title={`Soft Skills: ${selectedJob.weights.softSkills}%`}
+                />
+                <div
+                  style={{ width: `${selectedJob.weights.education}%` }}
+                  className={isDark ? 'bg-zinc-700' : 'bg-zinc-300'}
+                  title={`Education: ${selectedJob.weights.education}%`}
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setIsCreating(false)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-                    isDark
-                      ? 'bg-[#22282D] text-stone-300 border-[#323B42] hover:bg-[#2A3238]'
-                      : 'bg-white text-stone-700 border-[#D8CFC2] hover:bg-[#FAF7F2]'
-                  }`}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] shadow-xs transition-colors"
-                >
-                  Create &amp; Score Pool
-                </button>
+              <div className={`mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] tabular-nums ${mutedClass}`}>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-blue-600" />
+                  <span>Tech {selectedJob.weights.technicalSkills}%</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span>Exp {selectedJob.weights.experience}%</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className={`w-2 h-2 rounded-full ${isDark ? 'bg-zinc-500' : 'bg-zinc-400'}`} />
+                  <span>Soft {selectedJob.weights.softSkills}%</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className={`w-2 h-2 rounded-full ${isDark ? 'bg-zinc-700' : 'bg-zinc-300'}`} />
+                  <span>Edu {selectedJob.weights.education}%</span>
+                </div>
               </div>
-            </form>
-          )}
-        </div>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleCreateSubmit} className="mt-4 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Job Title</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Frontend Developer – React.js"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                  required
+                />
+              </div>
+              <div>
+                <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Department</label>
+                <input
+                  type="text"
+                  placeholder="Engineering"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Location</label>
+                <input
+                  type="text"
+                  placeholder="Remote"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                />
+              </div>
+              <div>
+                <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Min Years</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="20"
+                  value={minExp}
+                  onChange={(e) => setMinExp(e.target.value)}
+                  className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                />
+              </div>
+              <div>
+                <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Key Skills</label>
+                <input
+                  type="text"
+                  placeholder="React, TypeScript..."
+                  value={skillsStr}
+                  onChange={(e) => setSkillsStr(e.target.value)}
+                  className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className={`text-xs font-medium block mb-1 ${mutedClass}`}>Role Description</label>
+              <textarea
+                placeholder="Summarize responsibilities and core requirements..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className={`w-full h-20 text-xs p-2.5 rounded-lg border outline-none resize-none transition-colors ${inputClass}`}
+                required
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setIsCreating(false)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  isDark
+                    ? 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800'
+                    : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-50'
+                }`}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-1.5 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors"
+              >
+                Create &amp; Score Pool
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

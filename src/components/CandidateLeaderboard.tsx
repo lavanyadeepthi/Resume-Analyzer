@@ -18,30 +18,6 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-const AVATAR_PALETTES_LIGHT = [
-  'bg-[#FDE4D2] text-[#B84323] border-[#F7C7A8]',
-  'bg-[#D3F0EF] text-[#0F5E59] border-[#A7DFDC]',
-  'bg-[#E8DFFD] text-[#5B21B6] border-[#D2C2FA]',
-  'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]',
-  'bg-[#FCE7F3] text-[#BE185D] border-[#FBCFE8]',
-  'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]'
-];
-
-const AVATAR_PALETTES_DARK = [
-  'bg-orange-950/70 text-orange-300 border-orange-800/70',
-  'bg-teal-950/70 text-teal-300 border-teal-800/70',
-  'bg-violet-950/70 text-violet-300 border-violet-800/70',
-  'bg-amber-950/60 text-amber-300 border-amber-800/70',
-  'bg-pink-950/70 text-pink-300 border-pink-800/70',
-  'bg-emerald-950/70 text-emerald-300 border-emerald-800/70'
-];
-
-function getAvatarClasses(name: string, isDark: boolean): string {
-  const hash = name.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const palette = isDark ? AVATAR_PALETTES_DARK : AVATAR_PALETTES_LIGHT;
-  return palette[Math.abs(hash) % palette.length];
-}
-
 export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
   candidates,
   scores,
@@ -57,11 +33,11 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
   const [sortField, setSortField] = useState<'score' | 'cosine' | 'exp'>('score');
 
   const cardClass = isDark
-    ? 'bg-[#171B1E] border-[#293036] text-stone-100'
-    : 'bg-white border-[#E6DFD3] text-stone-900 shadow-[0_2px_10px_rgba(28,25,23,0.04)]';
+    ? 'bg-[#111113] border-zinc-800/90 text-zinc-100'
+    : 'bg-white border-zinc-200/90 text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.04)]';
 
-  const mutedClass = isDark ? 'text-stone-400' : 'text-stone-500';
-  const borderClass = isDark ? 'border-[#293036]' : 'border-[#EAE3D7]';
+  const mutedClass = isDark ? 'text-zinc-400' : 'text-zinc-500';
+  const borderClass = isDark ? 'border-zinc-800' : 'border-zinc-200/80';
 
   const sortedCandidates = [...candidates]
     .map((cand) => {
@@ -102,22 +78,22 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
   const sortLabel = sortField === 'score' ? 'Fit Score' : sortField === 'cosine' ? 'Similarity' : 'Experience';
 
   return (
-    <section className={`${cardClass} border rounded-2xl overflow-hidden transition-colors`}>
+    <section className={`${cardClass} border rounded-xl overflow-hidden transition-colors`}>
       {/* Toolbar */}
       <div className={`px-6 py-4 border-b ${borderClass} flex flex-col md:flex-row md:items-center justify-between gap-3`}>
         <div>
           <div className="flex items-center gap-2.5">
-            <h3 className="text-base font-bold">Candidate Pipeline</h3>
+            <h3 className="text-base font-semibold">Candidate Pipeline</h3>
             <span
-              className={`text-xs font-semibold px-2.5 py-0.5 rounded-full tabular-nums ${
-                isDark ? 'bg-teal-950/70 text-teal-300' : 'bg-[#D3F0EF] text-[#0F5E59]'
+              className={`text-xs font-medium px-2 py-0.5 rounded-full tabular-nums ${
+                isDark ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-600'
               }`}
             >
               {sortedCandidates.length}
             </span>
           </div>
           <p className={`text-xs mt-0.5 ${mutedClass}`}>
-            Ranked for <span className={`font-semibold ${isDark ? 'text-stone-200' : 'text-stone-700'}`}>{selectedJob.title}</span> by semantic skill alignment, experience, and vector similarity.
+            Ranked for <span className={`font-medium ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>{selectedJob.title}</span> by semantic skill alignment, experience, and vector similarity.
           </p>
         </div>
 
@@ -129,10 +105,10 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
               placeholder="Search name or skill..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className={`text-xs pl-8 pr-3 py-1.5 rounded-xl border outline-none w-48 transition-colors ${
+              className={`text-xs pl-8 pr-3 py-1.5 rounded-lg border outline-none w-48 transition-colors ${
                 isDark
-                  ? 'bg-[#111417] text-stone-200 border-[#303840] focus:border-teal-500 placeholder:text-stone-500'
-                  : 'bg-[#FAF7F2] text-stone-900 border-[#D8CFC2] focus:border-[#0F766E] placeholder:text-stone-400'
+                  ? 'bg-[#09090B] text-zinc-200 border-zinc-800 focus:border-blue-500 placeholder:text-zinc-500'
+                  : 'bg-zinc-50 text-zinc-950 border-zinc-300 focus:border-blue-600 placeholder:text-zinc-400'
               }`}
             />
             <Search className={`w-3.5 h-3.5 absolute left-2.5 top-2 ${mutedClass}`} />
@@ -142,30 +118,30 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
           <button
             type="button"
             onClick={cycleSort}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
               isDark
-                ? 'bg-[#22282D] hover:bg-[#2A3238] text-stone-200 border-[#323B42]'
-                : 'bg-white hover:bg-[#FAF7F2] text-stone-700 border-[#D8CFC2]'
+                ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-800'
+                : 'bg-white hover:bg-zinc-50 text-zinc-700 border-zinc-300'
             }`}
           >
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#0F766E]" />
+            <ArrowUpDown className={`w-3.5 h-3.5 ${mutedClass}`} />
             <span>Sort: {sortLabel}</span>
           </button>
 
           {/* Filter Tier */}
           <div
-            className={`inline-flex items-center p-0.5 rounded-xl border ${
-              isDark ? 'bg-[#111417] border-[#293036]' : 'bg-[#F3EFE8] border-[#E4DDD1]'
+            className={`inline-flex items-center p-0.5 rounded-lg border ${
+              isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'
             }`}
           >
             <button
               type="button"
               onClick={() => setFilterTier('all')}
-              className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
+              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
                 filterTier === 'all'
                   ? isDark
-                    ? 'bg-[#0F766E] text-white'
-                    : 'bg-white text-[#0F4C5C] font-semibold shadow-xs'
+                    ? 'bg-zinc-800 text-white'
+                    : 'bg-white text-zinc-950 shadow-sm'
                   : mutedClass
               }`}
             >
@@ -174,11 +150,11 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
             <button
               type="button"
               onClick={() => setFilterTier('high')}
-              className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
+              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
                 filterTier === 'high'
                   ? isDark
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-white text-[#047857] font-semibold shadow-xs'
+                    ? 'bg-zinc-800 text-emerald-400'
+                    : 'bg-white text-emerald-700 shadow-sm'
                   : mutedClass
               }`}
             >
@@ -198,13 +174,13 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr
-                className={`border-b text-[11px] font-semibold uppercase tracking-wider ${
+                className={`border-b text-[11px] font-medium uppercase tracking-wider ${
                   isDark
-                    ? 'bg-[#121619] border-[#293036] text-stone-400'
-                    : 'bg-[#F8F5EF] border-[#EAE3D7] text-stone-500'
+                    ? 'bg-[#16161A] border-zinc-800 text-zinc-400'
+                    : 'bg-zinc-50 border-zinc-200/80 text-zinc-500'
                 }`}
               >
-                <th className="py-3 pl-6 pr-3 w-14">Rank</th>
+                <th className="py-3 pl-6 pr-3 w-12">Rank</th>
                 <th className="py-3 px-3">Candidate</th>
                 <th className="py-3 px-3">Key Skills</th>
                 <th className="py-3 px-3 text-right">Similarity</th>
@@ -212,66 +188,44 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                 <th className="py-3 pl-3 pr-6 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className={`divide-y ${isDark ? 'divide-[#23292E]' : 'divide-[#EFEAE1]'}`}>
+            <tbody className={`divide-y ${isDark ? 'divide-zinc-800/80' : 'divide-zinc-200/70'}`}>
               {sortedCandidates.map(({ cand, score }, index) => {
                 const isStrong = score.overallMatchScore >= 80;
                 const isModerate = score.overallMatchScore >= 60 && score.overallMatchScore < 80;
 
-                const rankBadgeClass =
-                  index === 0
-                    ? isDark
-                      ? 'bg-amber-950/60 text-amber-300 border-amber-700/60'
-                      : 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
-                    : index === 1
-                    ? isDark
-                      ? 'bg-teal-950/50 text-teal-300 border-teal-800/60'
-                      : 'bg-[#ECF8F8] text-[#0F766E] border-[#BCE6E5]'
-                    : isDark
-                    ? 'bg-[#22282D] text-stone-400 border-[#323B42]'
-                    : 'bg-[#F5F1EB] text-stone-600 border-[#E5DEC9]';
-
                 const scoreBadgeClass = isStrong
                   ? isDark
-                    ? 'bg-emerald-950/50 text-emerald-300 border-emerald-700/70'
-                    : 'bg-[#ECFDF3] text-[#047857] border-[#B7F0CE]'
+                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : isModerate
                   ? isDark
-                    ? 'bg-amber-950/40 text-amber-300 border-amber-700/60'
-                    : 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
+                    ? 'bg-amber-500/10 text-amber-400 border-amber-500/25'
+                    : 'bg-amber-50 text-amber-700 border-amber-200'
                   : isDark
-                  ? 'bg-rose-950/40 text-rose-300 border-rose-800/60'
-                  : 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]';
-
-                const scoreBarColor = isStrong
-                  ? 'bg-[#10B981]'
-                  : isModerate
-                  ? 'bg-[#F59E0B]'
-                  : 'bg-[#F43F5E]';
+                  ? 'bg-zinc-800 text-zinc-300 border-zinc-700'
+                  : 'bg-zinc-100 text-zinc-700 border-zinc-200';
 
                 return (
                   <tr
                     key={cand.id}
                     className={`transition-colors ${
-                      isDark ? 'hover:bg-[#1D2226]' : 'hover:bg-[#FFF9F2]'
+                      isDark ? 'hover:bg-zinc-900/60' : 'hover:bg-zinc-50/90'
                     }`}
                   >
                     {/* Rank */}
-                    <td className="py-3.5 pl-6 pr-3">
-                      <span
-                        className={`inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold border tabular-nums ${rankBadgeClass}`}
-                      >
-                        #{index + 1}
-                      </span>
+                    <td className={`py-3.5 pl-6 pr-3 text-xs font-medium tabular-nums ${mutedClass}`}>
+                      #{index + 1}
                     </td>
 
                     {/* Candidate */}
                     <td className="py-3.5 px-3">
                       <div className="flex items-center gap-3 min-w-[220px]">
                         <div
-                          className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 border ${getAvatarClasses(
-                            cand.fullName,
+                          className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 border ${
                             isDark
-                          )}`}
+                              ? 'bg-zinc-800 text-zinc-200 border-zinc-700'
+                              : 'bg-zinc-100 text-zinc-800 border-zinc-200'
+                          }`}
                         >
                           {getInitials(cand.fullName)}
                         </div>
@@ -281,7 +235,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                               type="button"
                               onClick={() => onSelectCandidate(cand, score)}
                               className={`text-sm font-semibold truncate transition-colors ${
-                                isDark ? 'hover:text-teal-300' : 'hover:text-[#0F766E]'
+                                isDark ? 'hover:text-blue-400' : 'hover:text-blue-600'
                               }`}
                             >
                               {cand.fullName}
@@ -292,7 +246,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                                 target="_blank"
                                 rel="noreferrer"
                                 className={`${mutedClass} ${
-                                  isDark ? 'hover:text-teal-300' : 'hover:text-[#0F766E]'
+                                  isDark ? 'hover:text-zinc-200' : 'hover:text-zinc-900'
                                 }`}
                                 title="Open Google Drive Resume"
                               >
@@ -323,11 +277,11 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                               className={`text-[11px] font-medium px-2 py-0.5 rounded-md border ${
                                 isMatched
                                   ? isDark
-                                    ? 'bg-teal-950/60 text-teal-200 border-teal-800/70'
-                                    : 'bg-[#E6F6F5] text-[#0F5E59] border-[#B6E4E1]'
+                                    ? 'bg-blue-500/10 text-blue-400 border-blue-500/25'
+                                    : 'bg-blue-50 text-blue-700 border-blue-200/80'
                                   : isDark
-                                  ? 'bg-[#111417] text-stone-400 border-[#293036]'
-                                  : 'bg-[#FAF7F2] text-stone-600 border-[#E7E0D4]'
+                                  ? 'bg-zinc-900 text-zinc-400 border-zinc-800'
+                                  : 'bg-zinc-50 text-zinc-600 border-zinc-200/80'
                               }`}
                             >
                               {skill}
@@ -335,7 +289,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                           );
                         })}
                         {cand.skills.length > 4 && (
-                          <span className={`text-[11px] self-center font-medium ${mutedClass}`}>
+                          <span className={`text-[11px] self-center ${mutedClass}`}>
                             +{cand.skills.length - 4}
                           </span>
                         )}
@@ -345,8 +299,8 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                     {/* Cosine Similarity */}
                     <td className="py-3.5 px-3 text-right">
                       <span
-                        className={`text-xs font-mono font-semibold tabular-nums ${
-                          isDark ? 'text-violet-300' : 'text-[#6D28D9]'
+                        className={`text-xs font-mono tabular-nums ${
+                          isDark ? 'text-zinc-300' : 'text-zinc-700'
                         }`}
                       >
                         {score.cosineSimilarity.toFixed(3)}
@@ -355,19 +309,11 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
 
                     {/* Overall Fit */}
                     <td className="py-3.5 px-3 text-right">
-                      <div className="inline-flex flex-col items-end gap-1">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border tabular-nums ${scoreBadgeClass}`}
-                        >
-                          {score.overallMatchScore}%
-                        </span>
-                        <div className={`w-16 h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-[#262D33]' : 'bg-[#ECE6DC]'}`}>
-                          <div
-                            className={`h-full rounded-full ${scoreBarColor}`}
-                            style={{ width: `${score.overallMatchScore}%` }}
-                          />
-                        </div>
-                      </div>
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${scoreBadgeClass}`}
+                      >
+                        {score.overallMatchScore}%
+                      </span>
                     </td>
 
                     {/* Actions */}
@@ -378,8 +324,8 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                           onClick={() => onOpenVectorVisualizer(cand)}
                           className={`p-1.5 rounded-lg border transition-colors ${
                             isDark
-                              ? 'bg-[#22282D] hover:bg-violet-950/60 text-violet-300 border-[#323B42]'
-                              : 'bg-white hover:bg-[#F5F1FE] text-[#6D28D9] border-[#E4DDD1]'
+                              ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border-zinc-800'
+                              : 'bg-white hover:bg-zinc-50 text-zinc-600 border-zinc-200'
                           }`}
                           title="Inspect Vector Similarity"
                         >
@@ -392,8 +338,8 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                             onClick={() => onDeleteCandidate(cand)}
                             className={`p-1.5 rounded-lg border transition-colors ${
                               isDark
-                                ? 'bg-[#22282D] hover:bg-rose-950/60 text-stone-400 hover:text-rose-300 border-[#323B42]'
-                                : 'bg-white hover:bg-[#FFF1F2] text-stone-400 hover:text-[#E11D48] border-[#E4DDD1]'
+                                ? 'bg-zinc-900 hover:bg-rose-500/15 text-zinc-400 hover:text-rose-400 border-zinc-800'
+                                : 'bg-white hover:bg-rose-50 text-zinc-400 hover:text-rose-600 border-zinc-200'
                             }`}
                             title="Remove Candidate"
                           >
@@ -404,7 +350,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectCandidate(cand, score)}
-                          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] shadow-xs transition-colors"
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors"
                         >
                           Review
                         </button>
