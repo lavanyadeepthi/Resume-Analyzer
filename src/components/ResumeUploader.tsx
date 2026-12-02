@@ -181,13 +181,13 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
           </div>
 
           {/* Segmented Mode Switch */}
-          <div className="inline-flex items-center p-1 rounded-md border border-line bg-surface-nav self-start sm:self-auto">
+          <div className="inline-flex items-center p-1 rounded-md border border-line bg-surface-secondary self-start sm:self-auto">
             <button
               type="button"
               onClick={() => switchTab('file')}
               className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors ${
                 activeTab === 'file'
-                  ? 'bg-accent-teal text-ink-primary'
+                  ? 'bg-accent-teal text-[#FAF4ED]'
                   : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
@@ -200,7 +200,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
               onClick={() => switchTab('gdrive')}
               className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors ${
                 activeTab === 'gdrive'
-                  ? 'bg-accent-teal text-ink-primary'
+                  ? 'bg-accent-teal text-[#FAF4ED]'
                   : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
@@ -213,7 +213,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
               onClick={() => switchTab('direct')}
               className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors ${
                 activeTab === 'direct'
-                  ? 'bg-accent-teal text-ink-primary'
+                  ? 'bg-accent-teal text-[#FAF4ED]'
                   : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
@@ -305,7 +305,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
               <button
                 type="submit"
                 disabled={isLoading || !selectedFile}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium text-ink-primary bg-accent-teal hover:bg-accent-tealHover transition-colors disabled:opacity-50 shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors disabled:opacity-50 shrink-0"
               >
                 {isLoading ? (
                   <>
@@ -365,7 +365,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium text-ink-primary bg-accent-teal hover:bg-accent-tealHover transition-colors disabled:opacity-50 shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors disabled:opacity-50 shrink-0"
               >
                 {isLoading ? (
                   <>
@@ -413,7 +413,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium text-ink-primary bg-accent-teal hover:bg-accent-tealHover transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors disabled:opacity-50"
               >
                 {isLoading ? (
                   <>

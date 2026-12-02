@@ -101,7 +101,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
               </button>
 
               {isOpen && (
-                <div className="absolute right-0 mt-1.5 w-72 bg-surface-nav border border-line rounded-lg shadow-lg z-40 py-1.5">
+                <div className="absolute right-0 mt-1.5 w-72 bg-surface-card border border-line rounded-lg shadow-lg z-40 py-1.5">
                   <div className="px-3 py-1 text-[11px] font-medium text-ink-secondary">
                     Open Positions
                   </div>
@@ -117,7 +117,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                         }}
                         className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${
                           active
-                            ? 'bg-accent-teal/20 text-[#9AD3CE] font-medium'
+                            ? 'bg-accent-teal/15 text-[#5C3D2E] font-semibold'
                             : 'hover:bg-surface-secondary text-ink-primary'
                         }`}
                       >
@@ -127,7 +127,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                             {job.department} · {job.location}
                           </div>
                         </div>
-                        {active && <Check className="w-3.5 h-3.5 shrink-0 text-accent-sage" />}
+                        {active && <Check className="w-3.5 h-3.5 shrink-0 text-accent-teal" />}
                       </button>
                     );
                   })}
@@ -138,7 +138,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
             <button
               type="button"
               onClick={() => setIsCreating(!isCreating)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-ink-primary bg-accent-teal hover:bg-accent-tealHover transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{isCreating ? 'Close' : 'New Role'}</span>
@@ -188,7 +188,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                 <span className="text-[11px] text-ink-secondary">100% total</span>
               </div>
 
-              <div className="h-2 w-full rounded-full overflow-hidden flex gap-0.5 bg-surface-nav">
+              <div className="h-2 w-full rounded-full overflow-hidden flex gap-0.5 bg-surface-card">
                 <div
                   style={{ width: `${selectedJob.weights.technicalSkills}%` }}
                   className="bg-accent-teal"
@@ -201,7 +201,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                 />
                 <div
                   style={{ width: `${selectedJob.weights.softSkills}%` }}
-                  className="bg-[#64748B]"
+                  className="bg-[#8D7362]"
                   title={`Soft Skills: ${selectedJob.weights.softSkills}%`}
                 />
                 <div
@@ -221,7 +221,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                   <span>Exp {selectedJob.weights.experience}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#64748B]" />
+                  <span className="w-2 h-2 rounded-full bg-[#8D7362]" />
                   <span>Soft {selectedJob.weights.softSkills}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -313,7 +313,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-md text-xs font-medium text-ink-primary bg-accent-teal hover:bg-accent-tealHover transition-colors"
+                className="px-4 py-1.5 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors"
               >
                 Create &amp; Score Pool
               </button>

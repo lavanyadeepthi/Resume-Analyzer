@@ -35,18 +35,18 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0B1016]/75 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#2B1A12]/55 flex items-center justify-center p-4">
       <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-md overflow-hidden shadow-xl relative">
         {/* Header */}
-        <div className="bg-surface-nav border-b border-line px-5 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 font-semibold text-sm text-ink-primary">
-            <Settings className="w-4 h-4 text-accent-sage" />
+        <div className="bg-surface-nav border-b border-[#482F23] px-5 py-4 flex items-center justify-between text-[#FAF4ED]">
+          <div className="flex items-center gap-2 font-semibold text-sm">
+            <Settings className="w-4 h-4 text-[#E6C29F]" />
             <span>Model &amp; Integration Settings</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-md border border-line bg-transparent hover:bg-surface-secondary text-ink-secondary hover:text-ink-primary transition-colors"
+            className="p-1.5 rounded-md border border-[#745140] bg-[#4A3024] hover:bg-[#3F281E] text-[#DFC8B6] hover:text-[#FAF4ED] transition-colors"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -69,12 +69,12 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               type="button"
               onClick={() => setUseLive(!useLive)}
               className={`w-10 h-5 rounded-full transition-colors p-0.5 relative shrink-0 ${
-                useLive ? 'bg-accent-teal' : 'bg-[#344250]'
+                useLive ? 'bg-accent-teal' : 'bg-[#C5AB94]'
               }`}
               aria-pressed={useLive}
             >
               <div
-                className={`w-4 h-4 rounded-full bg-ink-primary shadow-sm transition-transform ${
+                className={`w-4 h-4 rounded-full bg-[#FAF4ED] shadow-sm transition-transform ${
                   useLive ? 'translate-x-5' : 'translate-x-0'
                 }`}
               />
@@ -136,7 +136,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-md text-xs font-medium text-ink-primary bg-accent-teal hover:bg-accent-tealHover transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 rounded-md text-xs font-medium text-[#FAF4ED] bg-accent-teal hover:bg-accent-tealHover transition-colors flex items-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Save Settings</span>

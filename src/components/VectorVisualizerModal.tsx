@@ -27,17 +27,17 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
   const jobSample = jobVec.slice(0, sampleDimensions);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0B1016]/75 flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#2B1A12]/55 flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-3xl overflow-hidden shadow-xl relative">
         {/* Header */}
-        <div className="bg-surface-nav border-b border-line px-6 py-4 flex items-center justify-between gap-4">
+        <div className="bg-surface-nav border-b border-[#482F23] px-6 py-4 flex items-center justify-between gap-4 text-[#FAF4ED]">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-md border border-line bg-surface-secondary text-accent-sage">
+            <div className="p-2 rounded-md border border-[#745140] bg-[#4A3024] text-[#E6C29F]">
               <Database className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-ink-primary">Embedding Similarity Matrix</h3>
-              <p className="text-xs text-ink-secondary">
+              <h3 className="text-base font-semibold text-[#FAF4ED]">Embedding Similarity Matrix</h3>
+              <p className="text-xs text-[#DFC8B6]">
                 1536-dimensional L2-normalized vector comparison
               </p>
             </div>
@@ -46,7 +46,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-md border border-line bg-transparent hover:bg-surface-secondary text-ink-secondary hover:text-ink-primary transition-colors"
+            className="p-1.5 rounded-md border border-[#745140] bg-[#4A3024] hover:bg-[#3F281E] text-[#DFC8B6] hover:text-[#FAF4ED] transition-colors"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -64,7 +64,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
               </code>
             </div>
 
-            <div className="flex items-center gap-3 px-4 py-2 rounded-md border border-line bg-surface-nav">
+            <div className="flex items-center gap-3 px-4 py-2 rounded-md border border-line bg-surface-card">
               <span className="text-xs text-ink-secondary">Score</span>
               <span className="text-lg font-mono font-semibold tabular-nums text-accent-sage">
                 {cosineScore.toFixed(4)}
@@ -82,7 +82,9 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
             {/* Candidate Sub-Vector */}
             <div className="bg-surface-secondary border border-line p-4 rounded-lg">
               <div className="text-xs font-medium mb-2.5 flex items-center justify-between">
-                <span className="text-[#9AD3CE]">Candidate: {candidate.fullName}</span>
+                <span className="text-accent-teal font-semibold">
+                  Candidate: {candidate.fullName}
+                </span>
                 <span className="font-mono text-[11px] text-ink-secondary">Vector A</span>
               </div>
               <div className="grid grid-cols-16 sm:grid-cols-32 gap-1">
@@ -93,7 +95,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
                       key={idx}
                       className="h-4 rounded-[2px] transition-transform hover:scale-125 cursor-pointer"
                       style={{
-                        backgroundColor: `rgba(54, 124, 120, ${intensity})`
+                        backgroundColor: `rgba(123, 75, 50, ${intensity})`
                       }}
                       title={`Dim ${idx}: ${val.toFixed(4)}`}
                     />
@@ -105,7 +107,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
             {/* Job Sub-Vector */}
             <div className="bg-surface-secondary border border-line p-4 rounded-lg">
               <div className="text-xs font-medium mb-2.5 flex items-center justify-between">
-                <span className="text-accent-sage">Role: {job.title}</span>
+                <span className="text-accent-sage font-semibold">Role: {job.title}</span>
                 <span className="font-mono text-[11px] text-ink-secondary">Vector B</span>
               </div>
               <div className="grid grid-cols-16 sm:grid-cols-32 gap-1">
@@ -116,7 +118,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
                       key={idx}
                       className="h-4 rounded-[2px] transition-transform hover:scale-125 cursor-pointer"
                       style={{
-                        backgroundColor: `rgba(112, 180, 138, ${intensity})`
+                        backgroundColor: `rgba(62, 107, 72, ${intensity})`
                       }}
                       title={`Dim ${idx}: ${val.toFixed(4)}`}
                     />
