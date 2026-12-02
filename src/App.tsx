@@ -115,8 +115,8 @@ export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
 
   useEffect(() => {
-    document.body.style.backgroundColor = theme === 'dark' ? '#111315' : '#F7F7F5';
-    document.body.style.color = theme === 'dark' ? '#F5F5F4' : '#1C1917';
+    document.body.style.backgroundColor = theme === 'dark' ? '#0D1117' : '#F4F7FB';
+    document.body.style.color = theme === 'dark' ? '#F1F5F9' : '#0F172A';
   }, [theme]);
 
   // Active Modals
@@ -264,7 +264,9 @@ export const App: React.FC = () => {
   return (
     <div
       className={`min-h-screen flex flex-col font-sans transition-colors ${
-        isDark ? 'bg-[#111315] text-stone-100' : 'bg-[#F7F7F5] text-stone-900'
+        isDark
+          ? 'bg-[#0D1117] text-slate-100'
+          : 'bg-gradient-to-b from-[#F2F6FC] via-[#F6F8FC] to-[#F4F7FB] text-slate-900'
       }`}
     >
       {/* Navigation Header */}
@@ -341,15 +343,15 @@ export const App: React.FC = () => {
             />
 
             <div
-              className={`p-6 rounded-lg border transition-colors ${
+              className={`p-6 rounded-xl border transition-colors ${
                 isDark
-                  ? 'bg-[#181B20] border-[#2A2E37]'
-                  : 'bg-white border-stone-200/90 shadow-[0_1px_2px_rgba(28,25,23,0.04)]'
+                  ? 'bg-[#161B22] border-[#262C36]'
+                  : 'bg-white border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
               }`}
             >
               <div className="mb-4">
                 <h3 className="text-base font-semibold">All Open Roles</h3>
-                <p className={`text-xs mt-0.5 ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>
+                <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                   Select a position to re-score the candidate pipeline against its requirements.
                 </p>
               </div>
@@ -359,14 +361,14 @@ export const App: React.FC = () => {
                   return (
                     <div
                       key={job.id}
-                      className={`p-4 rounded-lg border flex flex-col justify-between transition-colors ${
+                      className={`p-4 rounded-xl border flex flex-col justify-between transition-all ${
                         isSelected
                           ? isDark
-                            ? 'border-[#5B8EC9] bg-[#1E2A38]'
-                            : 'border-[#1E3A5F] bg-[#F2F5F9]'
+                            ? 'border-blue-500/70 bg-blue-950/30'
+                            : 'border-blue-400 bg-blue-50/70 shadow-sm'
                           : isDark
-                          ? 'bg-[#13161A] border-[#252932]'
-                          : 'bg-[#FAFAF8] border-stone-200'
+                          ? 'bg-[#11161D] border-[#262C36]'
+                          : 'bg-slate-50/70 border-slate-200'
                       }`}
                     >
                       <div>
@@ -374,27 +376,27 @@ export const App: React.FC = () => {
                           <h4 className="font-semibold text-sm leading-snug">{job.title}</h4>
                           {isSelected && (
                             <span
-                              className={`text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0 ${
-                                isDark ? 'bg-[#2C5282] text-stone-100' : 'bg-[#1E3A5F] text-white'
+                              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
+                                isDark ? 'bg-blue-600 text-white' : 'bg-blue-600 text-white'
                               }`}
                             >
                               Active
                             </span>
                           )}
                         </div>
-                        <p className={`text-xs mt-1 ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>
+                        <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                           {job.department} · {job.location}
                         </p>
                       </div>
 
                       <div
                         className={`mt-4 pt-3 border-t flex items-center justify-between gap-2 ${
-                          isDark ? 'border-[#2A2E37]' : 'border-stone-200/60'
+                          isDark ? 'border-[#262C36]' : 'border-slate-200/80'
                         }`}
                       >
                         <span
                           className={`text-xs font-medium tabular-nums ${
-                            isDark ? 'text-stone-300' : 'text-stone-600'
+                            isDark ? 'text-slate-300' : 'text-slate-600'
                           }`}
                         >
                           {job.minExperienceYears}+ yrs experience
@@ -404,10 +406,10 @@ export const App: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleDeleteJob(job)}
-                              className={`p-1.5 rounded-md border transition-colors ${
+                              className={`p-1.5 rounded-lg border transition-colors ${
                                 isDark
-                                  ? 'bg-[#1E2229] hover:bg-rose-950/50 text-stone-400 hover:text-rose-300 border-[#303641]'
-                                  : 'bg-white hover:bg-rose-50 text-stone-400 hover:text-rose-700 border-stone-200'
+                                  ? 'bg-[#1C222B] hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border-[#2D3542]'
+                                  : 'bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border-slate-200'
                               }`}
                               title="Delete Role"
                             >
@@ -420,14 +422,12 @@ export const App: React.FC = () => {
                               setSelectedJob(job);
                               setActiveTab('dashboard');
                             }}
-                            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                               isSelected
                                 ? isDark
-                                  ? 'bg-[#262B33] text-stone-200 hover:bg-[#303641]'
-                                  : 'bg-white text-stone-700 border border-stone-300 hover:bg-stone-50'
-                                : isDark
-                                ? 'bg-[#2C5282] hover:bg-[#23436B] text-white'
-                                : 'bg-[#1E3A5F] hover:bg-[#162D4A] text-white'
+                                  ? 'bg-[#1F2733] text-slate-200 hover:bg-[#2A3444]'
+                                  : 'bg-white text-blue-700 border border-blue-200 hover:bg-blue-50'
+                                : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
                             }`}
                           >
                             {isSelected ? 'View Pipeline' : 'Set Active'}
@@ -446,24 +446,22 @@ export const App: React.FC = () => {
         {activeTab === 'vectors' && (
           <div className="space-y-4">
             <div
-              className={`p-5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+              className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
                 isDark
-                  ? 'bg-[#181B20] border-[#2A2E37]'
-                  : 'bg-white border-stone-200/90 shadow-[0_1px_2px_rgba(28,25,23,0.04)]'
+                  ? 'bg-[#161B22] border-[#262C36]'
+                  : 'bg-white border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
               }`}
             >
               <div>
                 <h3 className="text-base font-semibold">Semantic Vector Matrix</h3>
-                <p className={`text-xs mt-0.5 ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>
+                <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                   Compare 1536-dimensional L2-normalized candidate embeddings against the active job description.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setVectorModalCand(candidates[0] || null)}
-                className={`px-4 py-2 rounded-md text-xs font-medium text-white transition-colors shrink-0 ${
-                  isDark ? 'bg-[#2C5282] hover:bg-[#23436B]' : 'bg-[#1E3A5F] hover:bg-[#162D4A]'
-                }`}
+                className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shrink-0 shadow-sm"
               >
                 Inspect Top Candidate Matrix
               </button>
@@ -485,7 +483,7 @@ export const App: React.FC = () => {
       {/* Footer */}
       <footer
         className={`border-t py-4 px-6 text-xs ${
-          isDark ? 'bg-[#15181C] border-[#2A2E37] text-stone-400' : 'bg-white border-stone-200 text-stone-500'
+          isDark ? 'bg-[#11161D] border-[#262C36] text-slate-400' : 'bg-white/90 border-slate-200 text-slate-500'
         }`}
       >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
