@@ -52,13 +52,13 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
   const [aiWarning, setAiWarning] = useState<string | null>(null);
 
   const modalClass = isDark
-    ? 'bg-[#161B22] border-[#262C36] text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#171B1E] border-[#293036] text-stone-100'
+    : 'bg-white border-[#E6DFD3] text-stone-900';
   const insetClass = isDark
-    ? 'bg-[#11161D] border-[#262C36]'
-    : 'bg-slate-50/80 border-slate-200/80';
-  const mutedClass = isDark ? 'text-slate-400' : 'text-slate-500';
-  const borderClass = isDark ? 'border-[#262C36]' : 'border-slate-200';
+    ? 'bg-[#111417] border-[#293036]'
+    : 'bg-[#FAF7F2] border-[#EAE3D7]';
+  const mutedClass = isDark ? 'text-stone-400' : 'text-stone-500';
+  const borderClass = isDark ? 'border-[#293036]' : 'border-[#EAE3D7]';
 
   const handleExportJSON = () => {
     const reportData = {
@@ -113,7 +113,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
       : 'Semantic concept vector';
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
       <div
         className={`${modalClass} border rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl relative flex flex-col`}
       >
@@ -121,12 +121,12 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
         <div
           className={`sticky top-0 ${
             isDark
-              ? 'bg-gradient-to-r from-[#161B22] via-[#17202E] to-[#161B22]'
-              : 'bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/50'
+              ? 'bg-[#1C2124]'
+              : 'bg-gradient-to-r from-[#ECF8F8] via-white to-[#FFF6EE]'
           } border-b ${borderClass} px-6 py-4 flex items-start sm:items-center justify-between gap-4 z-10`}
         >
           <div>
-            <span className={`text-xs font-semibold block ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
+            <span className={`text-xs font-semibold block ${isDark ? 'text-teal-300' : 'text-[#0F766E]'}`}>
               Candidate Evaluation · {job.title}
             </span>
             <div className="flex flex-wrap items-center gap-2.5 mt-0.5">
@@ -137,7 +137,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                   target="_blank"
                   rel="noreferrer"
                   className={`text-xs font-medium inline-flex items-center gap-1 transition-colors ${
-                    isDark ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:underline'
+                    isDark ? 'text-teal-300 hover:text-teal-200' : 'text-[#0F766E] hover:underline'
                   }`}
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -158,22 +158,22 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
             <button
               type="button"
               onClick={handleExportJSON}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
                 isDark
-                  ? 'bg-[#1C222B] hover:bg-[#242B36] text-slate-200 border-[#2D3542]'
-                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300 shadow-xs'
+                  ? 'bg-[#22282D] hover:bg-[#2A3238] text-stone-200 border-[#323B42]'
+                  : 'bg-white hover:bg-[#FAF7F2] text-stone-700 border-[#D8CFC2] shadow-xs'
               }`}
             >
-              <Download className="w-3.5 h-3.5 text-blue-600" />
+              <Download className="w-3.5 h-3.5 text-[#0F766E]" />
               <span>Export</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className={`p-1.5 rounded-lg border transition-colors ${
+              className={`p-1.5 rounded-xl border transition-colors ${
                 isDark
-                  ? 'bg-[#1C222B] hover:bg-[#242B36] text-slate-400 hover:text-slate-200 border-[#2D3542]'
-                  : 'bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-900 border-slate-300'
+                  ? 'bg-[#22282D] hover:bg-[#2A3238] text-stone-400 hover:text-stone-200 border-[#323B42]'
+                  : 'bg-white hover:bg-[#FAF7F2] text-stone-500 hover:text-stone-900 border-[#D8CFC2]'
               }`}
               aria-label="Close modal"
             >
@@ -193,14 +193,14 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                   score.overallMatchScore >= 80
                     ? isDark
                       ? 'text-emerald-400'
-                      : 'text-emerald-600'
+                      : 'text-[#047857]'
                     : score.overallMatchScore >= 60
                     ? isDark
                       ? 'text-amber-300'
-                      : 'text-amber-600'
+                      : 'text-[#B45309]'
                     : isDark
                     ? 'text-rose-400'
-                    : 'text-rose-600'
+                    : 'text-[#BE123C]'
                 }`}
               >
                 {score.overallMatchScore}%
@@ -212,7 +212,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
               <span className={`text-xs font-medium block ${mutedClass}`}>Semantic Similarity</span>
               <div
                 className={`text-2xl font-bold font-mono tabular-nums mt-1 ${
-                  isDark ? 'text-indigo-400' : 'text-indigo-600'
+                  isDark ? 'text-violet-300' : 'text-[#6D28D9]'
                 }`}
               >
                 {score.cosineSimilarity.toFixed(4)}
@@ -224,11 +224,13 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
               <div>
                 <div className="flex justify-between mb-1">
                   <span className={mutedClass}>Technical Skills</span>
-                  <span className="font-semibold tabular-nums text-blue-600">{score.subScores.technical}%</span>
+                  <span className={`font-semibold tabular-nums ${isDark ? 'text-teal-300' : 'text-[#0F766E]'}`}>
+                    {score.subScores.technical}%
+                  </span>
                 </div>
-                <div className={`w-full h-2 rounded-full overflow-hidden ${isDark ? 'bg-[#212630]' : 'bg-slate-200'}`}>
+                <div className={`w-full h-2 rounded-full overflow-hidden ${isDark ? 'bg-[#262D33]' : 'bg-[#E6DFD3]'}`}>
                   <div
-                    className="h-full rounded-full bg-blue-600"
+                    className="h-full rounded-full bg-[#0F766E]"
                     style={{ width: `${score.subScores.technical}%` }}
                   />
                 </div>
@@ -237,11 +239,13 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
               <div>
                 <div className="flex justify-between mb-1">
                   <span className={mutedClass}>Experience</span>
-                  <span className="font-semibold tabular-nums text-emerald-600">{score.subScores.experience}%</span>
+                  <span className={`font-semibold tabular-nums ${isDark ? 'text-orange-300' : 'text-[#E05A36]'}`}>
+                    {score.subScores.experience}%
+                  </span>
                 </div>
-                <div className={`w-full h-2 rounded-full overflow-hidden ${isDark ? 'bg-[#212630]' : 'bg-slate-200'}`}>
+                <div className={`w-full h-2 rounded-full overflow-hidden ${isDark ? 'bg-[#262D33]' : 'bg-[#E6DFD3]'}`}>
                   <div
-                    className="h-full rounded-full bg-emerald-500"
+                    className="h-full rounded-full bg-[#E05A36]"
                     style={{ width: `${score.subScores.experience}%` }}
                   />
                 </div>
@@ -253,7 +257,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
           <div className={`${insetClass} p-4 rounded-xl border space-y-2.5`}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h4 className={`text-xs font-semibold uppercase tracking-wider ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
+                <h4 className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-teal-300' : 'text-[#0F766E]'}`}>
                   Assessment Summary
                 </h4>
                 {aiSource === 'openrouter' && (
@@ -261,7 +265,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                     className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
                       isDark
                         ? 'bg-emerald-950/40 text-emerald-300 border-emerald-800/60'
-                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-[#ECFDF3] text-[#047857] border-[#B7F0CE]'
                     }`}
                   >
                     OpenRouter Semantic AI
@@ -272,11 +276,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                 type="button"
                 onClick={handleRunDeepAssessment}
                 disabled={isAnalyzing}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
-                  isDark
-                    ? 'bg-blue-950/50 hover:bg-blue-950/80 text-blue-300 border-blue-800/70'
-                    : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'
-                }`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] shadow-xs transition-colors disabled:opacity-50"
               >
                 {isAnalyzing ? (
                   <>
@@ -292,11 +292,11 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
               </button>
             </div>
             {aiWarning && (
-              <p className={`text-xs ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
+              <p className={`text-xs ${isDark ? 'text-amber-300' : 'text-[#B45309]'}`}>
                 Note: {aiWarning}
               </p>
             )}
-            <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <p className={`text-xs leading-relaxed ${isDark ? 'text-stone-300' : 'text-stone-700'}`}>
               {score.aiRationale}
             </p>
           </div>
@@ -306,13 +306,13 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
             <div
               className={`p-4 rounded-xl border space-y-2.5 ${
                 isDark
-                  ? 'bg-emerald-950/20 border-emerald-900/50'
-                  : 'bg-emerald-50/50 border-emerald-200/80'
+                  ? 'bg-[#14211B] border-[#223E30]'
+                  : 'bg-[#ECFDF3] border-[#B7F0CE]'
               }`}
             >
               <h4
                 className={`text-xs font-semibold flex items-center gap-1.5 ${
-                  isDark ? 'text-emerald-400' : 'text-emerald-700'
+                  isDark ? 'text-emerald-400' : 'text-[#047857]'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
@@ -326,10 +326,10 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                       <span
                         key={idx}
                         title={detail?.evidence || 'Matched'}
-                        className={`text-xs font-medium px-2.5 py-0.5 rounded-md border ${
+                        className={`text-xs font-medium px-2.5 py-0.5 rounded-lg border ${
                           isDark
-                            ? 'bg-emerald-950/50 text-emerald-300 border-emerald-800/70'
-                            : 'bg-white text-emerald-800 border-emerald-200 shadow-xs'
+                            ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/70'
+                            : 'bg-white text-[#065F46] border-[#A7F3D0] shadow-xs'
                         }`}
                       >
                         {skill}
@@ -343,7 +343,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
               {matchedDetails.some((d) => d.matchType !== 'exact') && (
                 <div
                   className={`pt-2 border-t text-[11px] space-y-1 ${
-                    isDark ? 'border-emerald-900/40 text-slate-300' : 'border-emerald-200/70 text-slate-600'
+                    isDark ? 'border-emerald-900/40 text-stone-300' : 'border-[#B7F0CE] text-[#065F46]'
                   }`}
                 >
                   {matchedDetails
@@ -351,10 +351,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                     .slice(0, 4)
                     .map((d, i) => (
                       <div key={i}>
-                        <strong className={isDark ? 'text-emerald-300' : 'text-emerald-800'}>
-                          {d.requiredSkill}:
-                        </strong>{' '}
-                        {d.evidence}
+                        <strong>{d.requiredSkill}:</strong> {d.evidence}
                       </div>
                     ))}
                 </div>
@@ -364,13 +361,13 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
             <div
               className={`p-4 rounded-xl border space-y-2.5 ${
                 isDark
-                  ? 'bg-amber-950/15 border-amber-900/40'
-                  : 'bg-amber-50/50 border-amber-200/80'
+                  ? 'bg-[#211A16] border-[#3F2E24]'
+                  : 'bg-[#FFF4EC] border-[#FAD9C1]'
               }`}
             >
               <h4
                 className={`text-xs font-semibold flex items-center gap-1.5 ${
-                  isDark ? 'text-amber-400' : 'text-amber-700'
+                  isDark ? 'text-orange-300' : 'text-[#C2410C]'
                 }`}
               >
                 <AlertCircle className="w-4 h-4" />
@@ -381,17 +378,17 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                   score.missingSkills.map((skill, idx) => (
                     <span
                       key={idx}
-                      className={`text-xs font-medium px-2.5 py-0.5 rounded-md border ${
+                      className={`text-xs font-medium px-2.5 py-0.5 rounded-lg border ${
                         isDark
-                          ? 'bg-amber-950/40 text-amber-300 border-amber-800/60'
-                          : 'bg-white text-amber-800 border-amber-200 shadow-xs'
+                          ? 'bg-orange-950/50 text-orange-300 border-orange-800/60'
+                          : 'bg-white text-[#9A3412] border-[#FED7AA] shadow-xs'
                       }`}
                     >
                       {skill}
                     </span>
                   ))
                 ) : (
-                  <span className={`text-xs font-medium ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                  <span className={`text-xs font-medium ${isDark ? 'text-emerald-400' : 'text-[#047857]'}`}>
                     All required skills covered.
                   </span>
                 )}
@@ -404,13 +401,13 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
             <div
               className={`p-4 rounded-xl border space-y-2 ${
                 isDark
-                  ? 'bg-indigo-950/20 border-indigo-900/50'
-                  : 'bg-indigo-50/50 border-indigo-200/80'
+                  ? 'bg-[#1D1924] border-[#332A42]'
+                  : 'bg-[#F5F1FE] border-[#DDD2FA]'
               }`}
             >
               <h4
                 className={`text-xs font-semibold flex items-center gap-1.5 ${
-                  isDark ? 'text-indigo-300' : 'text-indigo-700'
+                  isDark ? 'text-violet-300' : 'text-[#5B21B6]'
                 }`}
               >
                 <HelpCircle className="w-4 h-4" />
@@ -418,7 +415,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
               </h4>
               <ol
                 className={`space-y-1.5 list-decimal list-inside text-xs leading-relaxed ${
-                  isDark ? 'text-slate-300' : 'text-slate-700'
+                  isDark ? 'text-stone-300' : 'text-stone-700'
                 }`}
               >
                 {score.suggestedInterviewQuestions.map((q, idx) => (
@@ -439,7 +436,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                   <div key={idx} className={`${insetClass} p-4 rounded-xl border space-y-1.5`}>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                       <span className="font-semibold flex items-center gap-1.5">
-                        <Building2 className={`w-3.5 h-3.5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+                        <Building2 className={`w-3.5 h-3.5 ${isDark ? 'text-orange-300' : 'text-[#E05A36]'}`} />
                         <span>{work.role}</span>
                         {work.company && (
                           <span className={`font-normal ${mutedClass}`}>at {work.company}</span>
@@ -449,7 +446,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                     </div>
                     <ul
                       className={`pl-5 list-disc space-y-1 text-xs leading-relaxed ${
-                        isDark ? 'text-slate-400' : 'text-slate-600'
+                        isDark ? 'text-stone-400' : 'text-stone-600'
                       }`}
                     >
                       {work.highlights.map((h, hIdx) => (
@@ -476,7 +473,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                     key={idx}
                     className={`${insetClass} p-3.5 rounded-xl border flex items-start gap-2.5 text-xs`}
                   >
-                    <GraduationCap className={`w-4 h-4 mt-0.5 shrink-0 ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`} />
+                    <GraduationCap className={`w-4 h-4 mt-0.5 shrink-0 ${isDark ? 'text-teal-300' : 'text-[#0F766E]'}`} />
                     <div>
                       <div className="font-semibold">{edu.degree}</div>
                       <div className={mutedClass}>

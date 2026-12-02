@@ -44,13 +44,13 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
   const [directName, setDirectName] = useState('');
 
   const cardClass = isDark
-    ? 'bg-[#161B22] border-[#262C36] text-slate-100'
-    : 'bg-white border-slate-200/90 text-slate-900 shadow-[0_1px_3px_rgba(15,23,42,0.05)]';
+    ? 'bg-[#171B1E] border-[#293036] text-stone-100'
+    : 'bg-white border-[#E6DFD3] text-stone-900 shadow-[0_2px_10px_rgba(28,25,23,0.04)]';
 
-  const mutedClass = isDark ? 'text-slate-400' : 'text-slate-500';
+  const mutedClass = isDark ? 'text-stone-400' : 'text-stone-500';
   const inputClass = isDark
-    ? 'bg-[#0D1117] text-slate-100 border-[#2D3542] focus:border-teal-500 placeholder:text-slate-500'
-    : 'bg-white text-slate-900 border-slate-300 focus:border-teal-600 placeholder:text-slate-400';
+    ? 'bg-[#111417] text-stone-100 border-[#303840] focus:border-teal-500 placeholder:text-stone-500'
+    : 'bg-white text-stone-900 border-[#D8CFC2] focus:border-[#0F766E] placeholder:text-stone-400';
 
   const buildCandidateFromRawText = async (
     text: string,
@@ -166,38 +166,34 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
   };
 
   return (
-    <div className={`${cardClass} border rounded-xl overflow-hidden h-full flex flex-col justify-between transition-colors`}>
+    <div className={`${cardClass} border rounded-2xl overflow-hidden h-full flex flex-col justify-between transition-colors`}>
       <div>
         {/* Accent Header Band */}
         <div
           className={`px-6 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
             isDark
-              ? 'border-[#262C36] bg-gradient-to-r from-teal-950/35 via-emerald-950/20 to-transparent'
-              : 'border-slate-200/80 bg-gradient-to-r from-teal-50/90 via-emerald-50/40 to-transparent'
+              ? 'border-[#293036] bg-[#1C2124]'
+              : 'border-[#EAE3D7] bg-gradient-to-r from-[#ECF8F8] via-[#F5FBFB] to-white'
           }`}
         >
           <div>
-            <span className={`text-xs font-semibold block ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
+            <span className={`text-xs font-semibold block ${isDark ? 'text-teal-300' : 'text-[#0F766E]'}`}>
               Candidate Intake
             </span>
-            <h3 className="text-base font-semibold mt-0.5">Add Resume to Pipeline</h3>
+            <h3 className="text-base font-bold mt-0.5">Add Resume to Pipeline</h3>
           </div>
 
           {/* Segmented Mode Switch */}
           <div
-            className={`inline-flex items-center p-1 rounded-lg border self-start sm:self-auto ${
-              isDark ? 'bg-[#11161D] border-[#262C36]' : 'bg-white/90 border-slate-200/90 shadow-xs'
+            className={`inline-flex items-center p-1 rounded-xl border self-start sm:self-auto ${
+              isDark ? 'bg-[#111417] border-[#293036]' : 'bg-white border-[#DFD7CA] shadow-xs'
             }`}
           >
             <button
               type="button"
               onClick={() => switchTab('file')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                activeTab === 'file'
-                  ? isDark
-                    ? 'bg-teal-600 text-white shadow-sm'
-                    : 'bg-teal-600 text-white shadow-sm'
-                  : mutedClass
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
+                activeTab === 'file' ? 'bg-[#0F766E] text-white shadow-xs' : mutedClass
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
@@ -207,10 +203,8 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
             <button
               type="button"
               onClick={() => switchTab('gdrive')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                activeTab === 'gdrive'
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : mutedClass
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
+                activeTab === 'gdrive' ? 'bg-[#0F766E] text-white shadow-xs' : mutedClass
               }`}
             >
               <Link2 className="w-3.5 h-3.5" />
@@ -220,10 +214,8 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
             <button
               type="button"
               onClick={() => switchTab('direct')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                activeTab === 'direct'
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : mutedClass
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
+                activeTab === 'direct' ? 'bg-[#0F766E] text-white shadow-xs' : mutedClass
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -235,26 +227,26 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
         <div className="p-6 pt-4">
           {successMessage && (
             <div
-              className={`mb-4 px-3 py-2.5 rounded-lg border text-xs flex items-center gap-2 ${
+              className={`mb-4 px-3 py-2.5 rounded-xl border text-xs flex items-center gap-2 ${
                 isDark
                   ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-[#ECFDF3] border-[#B7F0CE] text-[#065F46]'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#059669]" />
               <span>{successMessage}</span>
             </div>
           )}
 
           {errorMessage && (
             <div
-              className={`mb-4 px-3 py-2.5 rounded-lg border text-xs flex items-start gap-2 ${
+              className={`mb-4 px-3 py-2.5 rounded-xl border text-xs flex items-start gap-2 ${
                 isDark
                   ? 'bg-rose-950/40 border-rose-800/60 text-rose-300'
-                  : 'bg-rose-50 border-rose-200 text-rose-800'
+                  : 'bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]'
               }`}
             >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#E11D48]" />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -267,18 +259,18 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
                     Resume File (.pdf, .txt, .md)
                   </label>
                   <label
-                    className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-dashed cursor-pointer text-xs transition-colors ${
+                    className={`flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-dashed cursor-pointer text-xs transition-colors ${
                       isDark
-                        ? 'bg-[#0D1117] border-teal-800/70 hover:border-teal-500 text-slate-300'
-                        : 'bg-teal-50/40 border-teal-300 hover:border-teal-500 text-slate-700'
+                        ? 'bg-[#111417] border-teal-700/70 hover:border-teal-500 text-stone-300'
+                        : 'bg-[#F3FAFA] border-[#8DD3CE] hover:border-[#0F766E] text-stone-700'
                     }`}
                   >
                     <span className="truncate">
                       {selectedFile ? selectedFile.name : 'Choose a PDF or text resume...'}
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${
-                        isDark ? 'bg-teal-950 text-teal-300' : 'bg-teal-100 text-teal-800'
+                      className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold shrink-0 ${
+                        isDark ? 'bg-teal-950 text-teal-300' : 'bg-[#D3F0EF] text-[#0F5E59]'
                       }`}
                     >
                       Browse
@@ -306,7 +298,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
                     placeholder="Auto-detected from PDF"
                     value={fileCandidateName}
                     onChange={(e) => setFileCandidateName(e.target.value)}
-                    className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                    className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
                   />
                 </div>
               </div>
@@ -319,7 +311,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading || !selectedFile}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-sm transition-all disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] shadow-xs transition-all disabled:opacity-50 shrink-0"
                 >
                   {isLoading ? (
                     <>
@@ -350,7 +342,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
                       placeholder="https://drive.google.com/file/d/..."
                       value={driveUrl}
                       onChange={(e) => setDriveUrl(e.target.value)}
-                      className={`w-full text-xs pl-8 pr-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                      className={`w-full text-xs pl-8 pr-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
                       required
                     />
                     <Link2 className={`w-3.5 h-3.5 absolute left-2.5 top-2.5 ${mutedClass}`} />
@@ -366,7 +358,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
                     placeholder="Auto-detected from file"
                     value={candidateName}
                     onChange={(e) => setCandidateName(e.target.value)}
-                    className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                    className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
                   />
                 </div>
               </div>
@@ -379,7 +371,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-sm transition-all disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] shadow-xs transition-all disabled:opacity-50 shrink-0"
                 >
                   {isLoading ? (
                     <>
@@ -408,7 +400,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
                   placeholder="e.g. Deepthi Kona"
                   value={directName}
                   onChange={(e) => setDirectName(e.target.value)}
-                  className={`w-full text-xs px-3 py-2 rounded-lg border outline-none transition-colors ${inputClass}`}
+                  className={`w-full text-xs px-3 py-2 rounded-xl border outline-none transition-colors ${inputClass}`}
                 />
               </div>
 
@@ -418,7 +410,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
                   placeholder="Paste plain text from your resume or CV..."
                   value={rawText}
                   onChange={(e) => setRawText(e.target.value)}
-                  className={`w-full h-20 text-xs p-2.5 rounded-lg border outline-none resize-none transition-colors ${inputClass}`}
+                  className={`w-full h-20 text-xs p-2.5 rounded-xl border outline-none resize-none transition-colors ${inputClass}`}
                   required
                 />
               </div>
@@ -427,7 +419,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-sm transition-all disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] shadow-xs transition-all disabled:opacity-50"
                 >
                   {isLoading ? (
                     <>
