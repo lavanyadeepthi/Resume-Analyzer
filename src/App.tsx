@@ -497,7 +497,7 @@ export const App: React.FC = () => {
           <p className="flex items-center gap-2">
             <span
               className={`w-2 h-2 rounded-full ${
-                backendStatus.mode === 'supabase' ? 'bg-emerald-500' : 'bg-amber-500'
+                backendStatus.mode === 'supabase' ? 'bg-emerald-500' : 'bg-sky-500'
               }`}
             />
             <span>

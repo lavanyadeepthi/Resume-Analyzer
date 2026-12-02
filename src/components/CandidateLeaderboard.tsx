@@ -199,8 +199,8 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                     : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : isModerate
                   ? isDark
-                    ? 'bg-amber-500/10 text-amber-400 border-amber-500/25'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'
+                    ? 'bg-sky-500/10 text-sky-400 border-sky-500/25'
+                    : 'bg-sky-50 text-sky-700 border-sky-200'
                   : isDark
                   ? 'bg-zinc-800 text-zinc-300 border-zinc-700'
                   : 'bg-zinc-100 text-zinc-700 border-zinc-200';

@@ -37,7 +37,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
       <div className={`${cardClass} border rounded-xl p-5 flex flex-col justify-between transition-colors`}>
         <div className="flex items-center justify-between">
           <span className={`text-xs font-medium ${labelClass}`}>Active Role</span>
-          <Briefcase className={`w-4 h-4 ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`} />
+          <Briefcase className={`w-4 h-4 ${isDark ? 'text-sky-400' : 'text-sky-600'}`} />
         </div>
         <div className="mt-3">
           <h3 className="text-[15px] font-semibold leading-snug truncate" title={selectedJob.title}>
@@ -53,7 +53,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
       <div className={`${cardClass} border rounded-xl p-5 flex flex-col justify-between transition-colors`}>
         <div className="flex items-center justify-between">
           <span className={`text-xs font-medium ${labelClass}`}>Candidates</span>
-          <Users className={`w-4 h-4 ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`} />
+          <Users className={`w-4 h-4 ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`} />
         </div>
         <div className="mt-3">
           <div className="text-2xl font-semibold tracking-tight tabular-nums">{candidateCount}</div>

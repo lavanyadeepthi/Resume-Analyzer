@@ -216,41 +216,41 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
               <div className="h-2 w-full rounded-full overflow-hidden flex gap-0.5">
                 <div
                   style={{ width: `${selectedJob.weights.technicalSkills}%` }}
-                  className="bg-blue-600"
+                  className="bg-blue-700"
                   title={`Technical Skills: ${selectedJob.weights.technicalSkills}%`}
                 />
                 <div
                   style={{ width: `${selectedJob.weights.experience}%` }}
-                  className="bg-emerald-500"
+                  className="bg-blue-500"
                   title={`Experience: ${selectedJob.weights.experience}%`}
                 />
                 <div
                   style={{ width: `${selectedJob.weights.softSkills}%` }}
-                  className={isDark ? 'bg-zinc-500' : 'bg-zinc-400'}
+                  className="bg-sky-400"
                   title={`Soft Skills: ${selectedJob.weights.softSkills}%`}
                 />
                 <div
                   style={{ width: `${selectedJob.weights.education}%` }}
-                  className={isDark ? 'bg-zinc-700' : 'bg-zinc-300'}
+                  className="bg-indigo-300"
                   title={`Education: ${selectedJob.weights.education}%`}
                 />
               </div>
 
               <div className={`mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] tabular-nums ${mutedClass}`}>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-blue-600" />
+                  <span className="w-2 h-2 rounded-full bg-blue-700" />
                   <span>Tech {selectedJob.weights.technicalSkills}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="w-2 h-2 rounded-full bg-blue-500" />
                   <span>Exp {selectedJob.weights.experience}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${isDark ? 'bg-zinc-500' : 'bg-zinc-400'}`} />
+                  <span className="w-2 h-2 rounded-full bg-sky-400" />
                   <span>Soft {selectedJob.weights.softSkills}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${isDark ? 'bg-zinc-700' : 'bg-zinc-300'}`} />
+                  <span className="w-2 h-2 rounded-full bg-indigo-300" />
                   <span>Edu {selectedJob.weights.education}%</span>
                 </div>
               </div>

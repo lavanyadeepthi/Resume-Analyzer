@@ -194,8 +194,8 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                       : 'text-emerald-600'
                     : score.overallMatchScore >= 60
                     ? isDark
-                      ? 'text-amber-400'
-                      : 'text-amber-600'
+                      ? 'text-sky-400'
+                      : 'text-sky-600'
                     : isDark
                     ? 'text-zinc-200'
                     : 'text-zinc-900'
@@ -288,7 +288,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
               </button>
             </div>
             {aiWarning && (
-              <p className={`text-xs ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
+              <p className={`text-xs ${isDark ? 'text-sky-400' : 'text-sky-700'}`}>
                 Note: {aiWarning}
               </p>
             )}
@@ -352,7 +352,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
             <div className={`${insetClass} p-4 rounded-xl border space-y-2.5`}>
               <h4
                 className={`text-xs font-semibold flex items-center gap-1.5 ${
-                  isDark ? 'text-amber-400' : 'text-amber-700'
+                  isDark ? 'text-sky-400' : 'text-sky-700'
                 }`}
               >
                 <AlertCircle className="w-4 h-4" />
@@ -365,8 +365,8 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                       key={idx}
                       className={`text-xs font-medium px-2.5 py-0.5 rounded-md border ${
                         isDark
-                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
+                          ? 'bg-sky-500/10 text-sky-300 border-sky-500/25'
+                          : 'bg-sky-50 text-sky-700 border-sky-200'
                       }`}
                     >
                       {skill}

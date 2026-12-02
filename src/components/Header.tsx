@@ -40,11 +40,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
         <div className="flex items-center gap-3 shrink-0">
-          <div
-            className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold tracking-tight ${
-              isDark ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-900 text-white'
-            }`}
-          >
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold tracking-tight">
             TF
           </div>
           <div className="flex items-baseline gap-2.5">
@@ -74,8 +70,8 @@ export const Header: React.FC<HeaderProps> = ({
                 className={`px-3 py-1.5 rounded-md flex items-center gap-2 text-[13px] font-medium transition-all ${
                   isActive
                     ? isDark
-                      ? 'bg-zinc-800 text-white shadow-sm'
-                      : 'bg-white text-zinc-950 shadow-sm'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'bg-white text-blue-700 shadow-sm'
                     : isDark
                     ? 'text-zinc-400 hover:text-zinc-200'
                     : 'text-zinc-600 hover:text-zinc-950'
@@ -115,12 +111,12 @@ export const Header: React.FC<HeaderProps> = ({
           >
             {isDark ? (
               <>
-                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                <Sun className="w-3.5 h-3.5 text-sky-400" />
                 <span className="hidden lg:inline">Light</span>
               </>
             ) : (
               <>
-                <Moon className="w-3.5 h-3.5 text-zinc-600" />
+                <Moon className="w-3.5 h-3.5 text-blue-600" />
                 <span className="hidden lg:inline">Dark</span>
               </>
             )}
