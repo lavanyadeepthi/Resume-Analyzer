@@ -35,7 +35,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#06090F]/75 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#050811]/80 flex items-center justify-center p-4">
       <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-md overflow-hidden shadow-xl relative">
         {/* Header */}
         <div className="bg-surface-nav border-b border-line px-5 py-4 flex items-center justify-between text-ink-primary">
@@ -69,7 +69,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               type="button"
               onClick={() => setUseLive(!useLive)}
               className={`w-10 h-5 rounded-full transition-colors p-0.5 relative shrink-0 ${
-                useLive ? 'bg-accent-teal' : 'bg-[#334155]'
+                useLive ? 'bg-accent-teal' : 'bg-[#283852]'
               }`}
               aria-pressed={useLive}
             >

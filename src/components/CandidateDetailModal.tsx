@@ -102,7 +102,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
       : 'Semantic concept vector';
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#06090F]/75 flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#050811]/80 flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-xl relative flex flex-col">
         {/* Modal Header */}
         <div className="sticky top-0 bg-surface-nav border-b border-line px-6 py-4 flex items-start sm:items-center justify-between gap-4 z-10 text-ink-primary">
@@ -318,7 +318,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
           {/* Interview Questions */}
           {score.suggestedInterviewQuestions.length > 0 && (
             <div className="bg-surface-secondary border border-line p-4 rounded-lg space-y-2">
-              <h4 className="text-xs font-semibold flex items-center gap-1.5 text-[#93C5FD]">
+              <h4 className="text-xs font-semibold flex items-center gap-1.5 text-[#9ABCE0]">
                 <HelpCircle className="w-4 h-4 text-accent-amber" />
                 <span>Suggested Interview Questions</span>
               </h4>

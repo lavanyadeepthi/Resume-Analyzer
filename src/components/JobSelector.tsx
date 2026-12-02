@@ -117,7 +117,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                         }}
                         className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${
                           active
-                            ? 'bg-accent-teal/20 text-[#93C5FD] font-semibold'
+                            ? 'bg-[#2C5E8A]/25 text-[#B4CEE8] font-medium'
                             : 'hover:bg-surface-secondary text-ink-primary'
                         }`}
                       >
@@ -201,7 +201,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                 />
                 <div
                   style={{ width: `${selectedJob.weights.softSkills}%` }}
-                  className="bg-[#64748B]"
+                  className="bg-[#536884]"
                   title={`Soft Skills: ${selectedJob.weights.softSkills}%`}
                 />
                 <div
@@ -221,7 +221,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                   <span>Exp {selectedJob.weights.experience}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#64748B]" />
+                  <span className="w-2 h-2 rounded-full bg-[#536884]" />
                   <span>Soft {selectedJob.weights.softSkills}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">

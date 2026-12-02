@@ -30,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="w-8 h-8 rounded-md bg-accent-teal flex items-center justify-center text-white text-xs font-semibold tracking-tight">
+          <div className="w-8 h-8 rounded-md bg-accent-teal border border-[#4778A5]/40 flex items-center justify-center text-white text-xs font-semibold tracking-tight">
             TF
           </div>
           <div className="flex items-baseline gap-2.5">
@@ -59,7 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
                 <span>{tab.label}</span>
                 {isActive && (
-                  <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-accent-teal rounded-t-sm" />
+                  <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-accent-amber rounded-t-sm" />
                 )}
               </button>
             );

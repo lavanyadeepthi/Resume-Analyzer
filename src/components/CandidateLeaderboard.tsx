@@ -220,7 +220,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                               key={sIdx}
                               className={`text-[11px] font-medium px-2 py-0.5 rounded border ${
                                 isMatched
-                                  ? 'bg-accent-teal/15 text-[#93C5FD] border-accent-teal/35 font-semibold'
+                                  ? 'bg-[#2C5E8A]/25 text-[#B4CEE8] border-[#4A7AA8]/40 font-medium'
                                   : 'bg-surface-secondary text-ink-secondary border-line'
                               }`}
                             >

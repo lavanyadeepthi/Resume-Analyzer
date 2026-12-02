@@ -25,7 +25,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* Active Role */}
-      <div className="bg-surface-card border border-line rounded-lg p-5 shadow-sm flex flex-col justify-between transition-colors hover:border-[#3A475C]">
+      <div className="bg-surface-card border border-line rounded-lg p-5 shadow-sm flex flex-col justify-between transition-colors hover:border-[#334766]">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-ink-secondary">Active Role</span>
           <Briefcase className="w-4 h-4 text-ink-secondary" />
@@ -41,7 +41,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
       </div>
 
       {/* Candidate Pool */}
-      <div className="bg-surface-card border border-line rounded-lg p-5 shadow-sm flex flex-col justify-between transition-colors hover:border-[#3A475C]">
+      <div className="bg-surface-card border border-line rounded-lg p-5 shadow-sm flex flex-col justify-between transition-colors hover:border-[#334766]">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-ink-secondary">Candidates</span>
           <Users className="w-4 h-4 text-ink-secondary" />
@@ -55,7 +55,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
       </div>
 
       {/* Strong Matches */}
-      <div className="bg-surface-card border border-line rounded-lg p-5 shadow-sm flex flex-col justify-between transition-colors hover:border-[#3A475C]">
+      <div className="bg-surface-card border border-line rounded-lg p-5 shadow-sm flex flex-col justify-between transition-colors hover:border-[#334766]">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-ink-secondary">Strong Matches (80%+)</span>
           <CheckCircle2 className="w-4 h-4 text-accent-sage" />
@@ -69,7 +69,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
       </div>
 
       {/* Mean Role Fit */}
-      <div className="bg-surface-card border border-line rounded-lg p-5 shadow-sm flex flex-col justify-between transition-colors hover:border-[#3A475C]">
+      <div className="bg-surface-card border border-line rounded-lg p-5 shadow-sm flex flex-col justify-between transition-colors hover:border-[#334766]">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-ink-secondary">Mean Role Fit</span>
           <BarChart3 className="w-4 h-4 text-accent-sage" />
