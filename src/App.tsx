@@ -42,6 +42,9 @@ export const App: React.FC = () => {
   const [apiSettings, setApiSettings] = useState<ApiSettings>(DEFAULT_API_SETTINGS);
   const [savedScores, setSavedScores] = useState<Record<string, CandidateScore>>({});
   const [pineconeScores, setPineconeScores] = useState<Record<string, number>>({});
+  const [ownedCandidateIds, setOwnedCandidateIds] = useState<string[]>(() =>
+    supabaseApi.getOwnedCandidateIds()
+  );
   const [backendStatus, setBackendStatus] = useState<{ mode: supabaseApi.BackendMode; error: string | null }>({
     mode: 'supabase',
     error: null
@@ -178,6 +181,7 @@ export const App: React.FC = () => {
 
   const handleAddCandidate = async (newCand: Candidate) => {
     const saved = await supabaseApi.createCandidate(newCand);
+    setOwnedCandidateIds(supabaseApi.addOwnedCandidateId(saved.id));
     setCandidates((prev) => [saved, ...prev.filter((c) => c.id !== saved.id)]);
 
     // Upsert candidate vector to Pinecone and immediately sync cosine when vector spaces match
@@ -238,7 +242,9 @@ export const App: React.FC = () => {
   };
 
   const handleDeleteCandidate = async (cand: Candidate) => {
+    if (!ownedCandidateIds.includes(cand.id)) return;
     await supabaseApi.deleteCandidate(cand.id);
+    setOwnedCandidateIds(supabaseApi.getOwnedCandidateIds());
     setCandidates((prev) => prev.filter((c) => c.id !== cand.id));
     setSavedScores((prev) =>
       Object.fromEntries(Object.entries(prev).filter(([, s]) => s.candidateId !== cand.id))
@@ -368,6 +374,7 @@ export const App: React.FC = () => {
               candidates={candidates}
               scores={candidateScores}
               selectedJob={selectedJob}
+              ownedCandidateIds={ownedCandidateIds}
               theme={theme}
               onSelectCandidate={(cand) => setSelectedCandidateId(cand.id)}
               onOpenVectorVisualizer={(cand) => setVectorModalCand(cand)}
@@ -488,6 +495,7 @@ export const App: React.FC = () => {
               candidates={candidates}
               scores={candidateScores}
               selectedJob={selectedJob}
+              ownedCandidateIds={ownedCandidateIds}
               theme={theme}
               onSelectCandidate={(cand) => setSelectedCandidateId(cand.id)}
               onOpenVectorVisualizer={(cand) => setVectorModalCand(cand)}
@@ -522,6 +530,7 @@ export const App: React.FC = () => {
           candidate={activeCandidateForModal.cand}
           score={activeCandidateForModal.score}
           job={selectedJob}
+          isOwnResume={ownedCandidateIds.includes(activeCandidateForModal.cand.id)}
           theme={theme}
           apiSettings={apiSettings}
           onSaveAiEvaluation={(res) =>

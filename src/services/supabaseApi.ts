@@ -6,8 +6,28 @@ import { INITIAL_CANDIDATES } from '../data/mockCandidates';
 const STORAGE_KEYS = {
   jobs: 'talentfit_jobs_v1',
   candidates: 'talentfit_candidates_v1',
-  scores: 'talentfit_scores_v1'
+  scores: 'talentfit_scores_v1',
+  ownedCandidates: 'talentfit_owned_candidates_v1'
 };
+
+export function getOwnedCandidateIds(): string[] {
+  const list = readLocal<unknown>(STORAGE_KEYS.ownedCandidates, []);
+  return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
+}
+
+export function addOwnedCandidateId(id: string): string[] {
+  const current = getOwnedCandidateIds();
+  if (!id || current.includes(id)) return current;
+  const next = [id, ...current];
+  writeLocal(STORAGE_KEYS.ownedCandidates, next);
+  return next;
+}
+
+export function removeOwnedCandidateId(id: string): string[] {
+  const next = getOwnedCandidateIds().filter((item) => item !== id);
+  writeLocal(STORAGE_KEYS.ownedCandidates, next);
+  return next;
+}
 
 export type BackendMode = 'supabase' | 'local-fallback';
 
@@ -329,6 +349,7 @@ export async function createCandidate(candidate: Partial<Candidate>): Promise<Ca
 }
 
 export async function deleteCandidate(id: string): Promise<void> {
+  removeOwnedCandidateId(id);
   const localList = readLocal<Candidate[]>(STORAGE_KEYS.candidates, INITIAL_CANDIDATES);
   writeLocal(STORAGE_KEYS.candidates, localList.filter((c) => c.id !== id));
 

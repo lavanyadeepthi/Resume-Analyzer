@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink, Search, Database, ArrowUpDown, Trash2 } from 'lucide-react';
+import { ExternalLink, Search, Database, ArrowUpDown, Trash2, Lock } from 'lucide-react';
 import { Candidate, CandidateScore, JobDescription, ThemeMode } from '../types';
 import { termAppearsInText } from '../services/vectorEngine';
 
@@ -7,6 +7,7 @@ interface CandidateLeaderboardProps {
   candidates: Candidate[];
   scores: Record<string, CandidateScore>;
   selectedJob: JobDescription;
+  ownedCandidateIds: string[];
   theme?: ThemeMode;
   onSelectCandidate: (candidate: Candidate, score: CandidateScore) => void;
   onOpenVectorVisualizer: (candidate: Candidate) => void;
@@ -23,6 +24,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
   candidates,
   scores,
   selectedJob,
+  ownedCandidateIds,
   onSelectCandidate,
   onOpenVectorVisualizer,
   onDeleteCandidate
@@ -156,6 +158,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
             </thead>
             <tbody className="divide-y divide-line">
               {sortedCandidates.map(({ cand, score }, index) => {
+                const isOwned = ownedCandidateIds.includes(cand.id);
                 const isStrong = score.overallMatchScore >= 80;
                 const isModerate = score.overallMatchScore >= 60 && score.overallMatchScore < 80;
 
@@ -187,7 +190,20 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                             >
                               {cand.fullName}
                             </button>
-                            {cand.gdriveLink && (
+                            {isOwned ? (
+                              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-accent-sage/40 bg-accent-sage/15 text-accent-sage shrink-0">
+                                Your Resume
+                              </span>
+                            ) : (
+                              <span
+                                className="inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded border border-line bg-surface-secondary text-ink-secondary shrink-0"
+                                title="Personal details hidden — benchmark view only"
+                              >
+                                <Lock className="w-2.5 h-2.5" />
+                                <span>Peer</span>
+                              </span>
+                            )}
+                            {isOwned && cand.gdriveLink && (
                               <a
                                 href={cand.gdriveLink}
                                 target="_blank"
@@ -200,7 +216,9 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                             )}
                           </div>
                           <div className="text-xs truncate mt-0.5 text-ink-secondary">
-                            {cand.yearsExperience} yrs · {cand.email || 'No email'}
+                            {isOwned
+                              ? `${cand.yearsExperience} yrs · ${cand.email || 'No email'}`
+                              : 'Benchmark profile · Contact hidden'}
                           </div>
                         </div>
                       </div>
@@ -272,12 +290,12 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                           <Database className="w-3.5 h-3.5" />
                         </button>
 
-                        {onDeleteCandidate && (
+                        {isOwned && onDeleteCandidate && (
                           <button
                             type="button"
                             onClick={() => onDeleteCandidate(cand)}
                             className="p-1.5 rounded-md border border-line bg-transparent text-ink-secondary hover:text-accent-danger hover:border-accent-danger/50 hover:bg-accent-danger/10 transition-colors"
-                            title="Remove Candidate"
+                            title="Remove Your Resume"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -286,9 +304,13 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectCandidate(cand, score)}
-                          className="px-3 py-1.5 rounded-md text-xs font-medium text-white bg-accent-teal hover:bg-accent-tealHover transition-colors"
+                          className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                            isOwned
+                              ? 'text-white bg-accent-teal hover:bg-accent-tealHover'
+                              : 'text-ink-primary border border-line bg-surface-secondary hover:bg-surface-nav'
+                          }`}
                         >
-                          Review
+                          {isOwned ? 'Review' : 'View Benchmark'}
                         </button>
                       </div>
                     </td>
