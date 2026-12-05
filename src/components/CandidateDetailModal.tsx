@@ -125,10 +125,15 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
     softSkills: 15,
     education: 15
   };
-  const techContribution = Math.round((score.subScores.technical * weights.technicalSkills) / 100);
-  const expContribution = Math.round((score.subScores.experience * weights.experience) / 100);
-  const softContribution = Math.round((score.subScores.softSkills * weights.softSkills) / 100);
-  const eduContribution = Math.round((score.subScores.education * weights.education) / 100);
+  const formatPts = (val: number) => Number(val.toFixed(1)).toString();
+  const techRaw = (score.subScores.technical * weights.technicalSkills) / 100;
+  const expRaw = (score.subScores.experience * weights.experience) / 100;
+  const softRaw = (score.subScores.softSkills * weights.softSkills) / 100;
+  const eduRaw = (score.subScores.education * weights.education) / 100;
+  const techContribution = formatPts(techRaw);
+  const expContribution = formatPts(expRaw);
+  const softContribution = formatPts(softRaw);
+  const eduContribution = formatPts(eduRaw);
   const projectItems = candidate.workHistory.filter((w) =>
     isProjectWorkItem(w, candidate.yearsExperience)
   );
@@ -359,7 +364,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
               </h4>
               <span className="text-[11px] font-mono text-ink-secondary">
                 {techContribution} + {expContribution} + {softContribution} + {eduContribution} ={' '}
-                {techContribution + expContribution + softContribution + eduContribution}%
+                {score.overallMatchScore}%
               </span>
             </div>
 

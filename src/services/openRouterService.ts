@@ -414,19 +414,25 @@ function extractSectionLines(rawText: string, startRegex: RegExp): string[] {
 
 function estimateYearsFromResume(rawText: string): number {
   const normalized = normalizeResumeText(rawText);
-  const expMatch = normalized.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of\s+)?(?:experience|exp)?/i);
+  const expMatch = normalized.match(
+    /\b(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:professional\s+|industry\s+|work\s+|relevant\s+|software\s+|frontend\s+|backend\s+|full[-\s]?stack\s+)?(?:experience|exp)\b/i
+  );
   if (expMatch) {
     return Math.min(35, parseFloat(expMatch[1]));
   }
 
+  // Only inspect explicit Work Experience / Internship / Employment sections (never Education or Objective dates)
   const workLines = extractSectionLines(normalized, WORK_SECTION_START_RE).join(' ');
-  const target = workLines || (normalized.match(/(?:EXPERIENCE|INTERNSHIP|EMPLOYMENT)[\s\S]{0,1200}/i)?.[0] || '');
+  if (!workLines.trim()) {
+    return 0;
+  }
+
   const monthMap: Record<string, number> = {
     jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
     jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
   };
   const monthRangeMatches = Array.from(
-    target.matchAll(
+    workLines.matchAll(
       /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(20\d{2})\s*[-–to]+\s*(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(20\d{2})|(present|current))/gi
     )
   );
@@ -444,7 +450,7 @@ function estimateYearsFromResume(rawText: string): number {
     if (totalMonths > 0) return Math.min(30, parseFloat((totalMonths / 12).toFixed(1)));
   }
 
-  const yearRanges = Array.from(target.matchAll(/(20\d{2})\s*[-to]+\s*(20\d{2}|present|current)/gi));
+  const yearRanges = Array.from(workLines.matchAll(/(20\d{2})\s*[-to]+\s*(20\d{2}|present|current)/gi));
   if (yearRanges.length > 0) {
     let totalYears = 0;
     const currentYear = new Date().getFullYear();
@@ -701,7 +707,7 @@ export async function parseResumeTextWithOpenRouter(
       settings.openRouterModel || DEFAULT_OPENROUTER_MODEL,
       `You are an accurate resume parser. Extract ONLY facts explicitly stated in the resume text. NEVER invent fake phone numbers, fake emails, fake companies, or fake years of experience.
 If a field is missing, use empty string "" or 0 or [].
-Count total professional/internship experience in years accurately (e.g. 0 for students with only academic projects, 0.5 for a 6-month internship).
+Count total professional/internship experience in years accurately (e.g. 0 for students with only academic projects, 0.5 for a 6-month internship). NEVER count Education/degree dates (e.g. B.Tech 2022-2026) or personal/academic Projects toward yearsExperience. If there are only Projects and Education with no jobs or internships, yearsExperience MUST be 0.
 IMPORTANT: Include BOTH formal employment/internships AND personal/academic Projects in "workHistory".
 For projects, set "company": "Project", "role": "<Project Title>", "duration": "Project Build", "entryType": "project", and "technologies": [<technologies used in that project>].
 Include all technologies used across skills and projects inside the top-level "skills" array too.
@@ -760,6 +766,16 @@ Respond ONLY with valid JSON:
       if (k && !dedupMap.has(k)) dedupMap.set(k, s.trim());
     });
 
+    const hasFormalWorkEntry = mergedWorkHistory.some(
+      (w) => w.entryType === 'work' && w.company !== 'From Uploaded Resume'
+    );
+    const parsedYears =
+      typeof parsed.yearsExperience === 'number' && !Number.isNaN(parsed.yearsExperience)
+        ? Math.max(0, parsed.yearsExperience)
+        : local.yearsExperience;
+    const safeYearsExperience =
+      !hasFormalWorkEntry && local.yearsExperience === 0 ? 0 : parsedYears;
+
     return {
       fullName:
         overrideName?.trim() ||
@@ -771,10 +787,7 @@ Respond ONLY with valid JSON:
         (typeof parsed.linkedInUrl === 'string' && parsed.linkedInUrl.trim()) || local.linkedInUrl,
       githubUrl:
         (typeof parsed.githubUrl === 'string' && parsed.githubUrl.trim()) || local.githubUrl,
-      yearsExperience:
-        typeof parsed.yearsExperience === 'number' && !Number.isNaN(parsed.yearsExperience)
-          ? Math.max(0, parsed.yearsExperience)
-          : local.yearsExperience,
+      yearsExperience: safeYearsExperience,
       skills: Array.from(dedupMap.values()),
       education: Array.isArray(parsed.education) && parsed.education.length > 0 ? parsed.education : local.education,
       workHistory: mergedWorkHistory
@@ -841,12 +854,23 @@ export function enrichCandidateFromRawText(candidate: Candidate): Candidate {
     }
   }
 
+  const hasFormalWork =
+    extractSectionLines(candidate.rawText, WORK_SECTION_START_RE).length > 0 ||
+    mergedWork.some(
+      (w) => w.entryType === 'work' && w.company !== 'From Uploaded Resume' && w.company !== 'From Resume Experience'
+    );
+  const safeYears =
+    !hasFormalWork && local.yearsExperience === 0
+      ? 0
+      : candidate.yearsExperience > 0
+      ? candidate.yearsExperience
+      : local.yearsExperience;
+
   return {
     ...candidate,
     email: candidate.email || local.email,
     phone: candidate.phone || local.phone,
-    yearsExperience:
-      candidate.yearsExperience > 0 ? candidate.yearsExperience : local.yearsExperience,
+    yearsExperience: safeYears,
     skills: Array.from(skillMap.values()),
     education:
       Array.isArray(candidate.education) && candidate.education.length > 0
