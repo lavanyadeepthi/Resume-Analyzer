@@ -226,15 +226,28 @@ interface ProjectContextItem {
   textLower: string;
 }
 
+export function isProjectWorkItem(
+  item: { company?: string; role?: string; entryType?: string; technologies?: string[] },
+  candidateYearsExperience = 0
+): boolean {
+  if (item.entryType === 'project') return true;
+  if (/project|academic|personal|capstone|portfolio|mini\s+project/i.test(item.company || '')) return true;
+  if (
+    candidateYearsExperience === 0 &&
+    item.company !== 'From Uploaded Resume' &&
+    item.role !== 'Applicant Profile' &&
+    !/intern/i.test(item.role || '')
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function extractCandidateProjectContext(candidate: Candidate): ProjectContextItem[] {
   const projectItems: ProjectContextItem[] = [];
 
   for (const item of candidate.workHistory || []) {
-    const isProject =
-      item.entryType === 'project' ||
-      /project/i.test(item.company || '') ||
-      (Array.isArray(item.technologies) && item.technologies.length > 0);
-    if (isProject) {
+    if (isProjectWorkItem(item, candidate.yearsExperience)) {
       const techs = Array.isArray(item.technologies) ? item.technologies : [];
       projectItems.push({
         name: item.role || item.company || 'Project',

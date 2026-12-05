@@ -10,6 +10,7 @@ import { supabase } from './supabaseClient';
 import {
   evaluateSkillsSemantically,
   generateTextEmbedding,
+  isProjectWorkItem,
   normalizeResumeText,
   termAppearsInText
 } from './vectorEngine';
@@ -365,7 +366,7 @@ const SECTION_HEADING_END_RE =
   /^(?:EDUCATION|ACADEMIC\s+QUALIFICATIONS?|QUALIFICATIONS?|CERTIFICATIONS?|COURSES?|ACHIEVEMENTS?|AWARDS?|HONORS?|PUBLICATIONS?|EXTRACURRICULAR|ACTIVITIES|VOLUNTEER|LEADERSHIP|DECLARATION|LANGUAGES?|HOBBIES|INTERESTS|REFERENCES|SUMMARY|CAREER\s+OBJECTIVE|OBJECTIVE|PROFILE|WORK\s+EXPERIENCE|EXPERIENCE|EMPLOYMENT|INTERNSHIPS?|TECHNICAL\s+SKILLS|CORE\s+SKILLS|KEY\s+SKILLS|SKILLS|TECH\s+STACK|PROGRAMMING\s+LANGUAGES)$/i;
 
 const PROJECT_SECTION_START_RE =
-  /^(?:ACADEMIC\s+PROJECTS?|PERSONAL\s+PROJECTS?|TECHNICAL\s+PROJECTS?|KEY\s+PROJECTS?|MAJOR\s+PROJECTS?|MINI\s+PROJECTS?|RELEVANT\s+PROJECTS?|PROJECT\s+WORK|PROJECT\s+EXPERIENCE|CAPSTONE\s+PROJECTS?|PROJECTS?\s*(?:&|AND)\s*INTERNSHIPS?|PROJECTS?)$/i;
+  /^(?:ACADEMIC\s+PROJECTS?|PERSONAL\s+PROJECTS?|TECHNICAL\s+PROJECTS?|KEY\s+PROJECTS?|MAJOR\s+PROJECTS?|MINI\s+PROJECTS?|RELEVANT\s+PROJECTS?|SELECTED\s+PROJECTS?|SOFTWARE\s+PROJECTS?|WEB(?:\s+DEVELOPMENT)?\s+PROJECTS?|FRONTEND\s+PROJECTS?|FULL[-\s]*STACK\s+PROJECTS?|PROJECTS?\s+(?:DEVELOPED|BUILT|UNDERTAKEN|SUMMARY)|PROJECT\s+WORK|PROJECT\s+EXPERIENCE|CAPSTONE\s+PROJECTS?|PROJECTS?\s*(?:&|AND)\s*INTERNSHIPS?|PROJECTS?)$/i;
 
 const SKILLS_SECTION_START_RE =
   /^(?:TECHNICAL\s+SKILLS|CORE\s+SKILLS|KEY\s+SKILLS|SKILLS\s*(?:&|AND)\s*TOOLS|TOOLS\s*(?:&|AND)\s*TECHNOLOGIES|PROGRAMMING\s+LANGUAGES|TECH\s+STACK|CORE\s+COMPETENCIES|COMPETENCIES|TECHNOLOGIES|SKILLS)$/i;
@@ -382,18 +383,30 @@ function extractSectionLines(rawText: string, startRegex: RegExp): string[] {
   let inSection = false;
   const collected: string[] = [];
 
-  for (const line of lines) {
+  for (const rawLine of lines) {
+    // Handle inline headings like "PROJECTS: AI Resume Analyzer | React"
+    const colonIdx = rawLine.indexOf(':');
+    if (!inSection && colonIdx > 2 && colonIdx < 40) {
+      const prefix = rawLine.slice(0, colonIdx).trim();
+      const rest = rawLine.slice(colonIdx + 1).trim();
+      if (isStandaloneHeading(prefix, startRegex)) {
+        inSection = true;
+        if (rest) collected.push(rest);
+        continue;
+      }
+    }
+
     if (!inSection) {
-      if (isStandaloneHeading(line, startRegex)) {
+      if (isStandaloneHeading(rawLine, startRegex)) {
         inSection = true;
       }
       continue;
     }
 
-    if (isStandaloneHeading(line, SECTION_HEADING_END_RE) && !isStandaloneHeading(line, startRegex)) {
+    if (isStandaloneHeading(rawLine, SECTION_HEADING_END_RE) && !isStandaloneHeading(rawLine, startRegex)) {
       break;
     }
-    collected.push(line);
+    collected.push(rawLine);
   }
 
   return collected;
@@ -783,21 +796,41 @@ export function enrichCandidateFromRawText(candidate: Candidate): Candidate {
 
   const local = parseResumeTextLocally(candidate.rawText, candidate.fullName);
   const existingWork = Array.isArray(candidate.workHistory) ? candidate.workHistory : [];
-  const hasStructuredProjects = existingWork.some(
-    (w) => w.entryType === 'project' || (/project/i.test(w.company || '') && Array.isArray(w.technologies) && w.technologies.length > 0)
-  );
-  const localProjects = local.workHistory.filter((w) => w.entryType === 'project');
+  const normalizedExisting = existingWork.map((w) => {
+    const inferredTechs =
+      Array.isArray(w.technologies) && w.technologies.length > 0
+        ? w.technologies
+        : KNOWN_SKILLS.filter((k) =>
+            termAppearsInText(`${w.role} ${(w.highlights || []).join(' ')}`.toLowerCase(), k)
+          );
+    const asProject = isProjectWorkItem(w, candidate.yearsExperience);
+    return {
+      ...w,
+      entryType: (asProject ? 'project' : w.entryType || 'work') as 'work' | 'project',
+      technologies: inferredTechs
+    };
+  });
 
-  const mergedWork = hasStructuredProjects
-    ? existingWork
-    : localProjects.length > 0
-    ? [
-        ...existingWork.filter((w) => w.company !== 'From Uploaded Resume'),
-        ...localProjects
-      ]
-    : existingWork.length > 0
-    ? existingWork
-    : local.workHistory;
+  const localProjects = local.workHistory.filter((w) => w.entryType === 'project');
+  const existingProjectRoles = new Set(
+    normalizedExisting
+      .filter((w) => w.entryType === 'project')
+      .map((w) => w.role.toLowerCase().trim())
+  );
+
+  const missingLocalProjects = localProjects.filter(
+    (p) => !existingProjectRoles.has(p.role.toLowerCase().trim())
+  );
+
+  const mergedWork =
+    missingLocalProjects.length > 0
+      ? [
+          ...normalizedExisting.filter((w) => w.company !== 'From Uploaded Resume'),
+          ...missingLocalProjects
+        ]
+      : normalizedExisting.length > 0
+      ? normalizedExisting
+      : local.workHistory;
 
   const skillMap = new Map<string, string>();
   for (const s of [...(candidate.skills || []), ...local.skills, ...mergedWork.flatMap((w) => w.technologies || [])]) {

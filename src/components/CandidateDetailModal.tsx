@@ -12,7 +12,9 @@ import {
   RefreshCw,
   Info,
   ShieldCheck,
-  FolderGit2
+  FolderGit2,
+  Trash2,
+  KeyRound
 } from 'lucide-react';
 import {
   ApiSettings,
@@ -23,12 +25,14 @@ import {
   ThemeMode
 } from '../types';
 import { analyzeResumeWithOpenRouter } from '../services/openRouterService';
+import { isProjectWorkItem } from '../services/vectorEngine';
 
 interface CandidateDetailModalProps {
   candidate: Candidate;
   score: CandidateScore;
   job: JobDescription;
   isOwnResume: boolean;
+  canClaimByEmail?: boolean;
   theme?: ThemeMode;
   apiSettings: ApiSettings;
   onSaveAiEvaluation: (result: {
@@ -38,6 +42,8 @@ interface CandidateDetailModalProps {
     missingSkills?: string[];
     skillMatchDetails?: SkillMatchDetail[];
   }) => Promise<void> | void;
+  onVerifyAndClaim?: (candidateId: string, email: string) => boolean;
+  onDeleteResume?: (candidate: Candidate) => Promise<void> | void;
   onClose: () => void;
 }
 
@@ -46,13 +52,20 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
   score,
   job,
   isOwnResume,
+  canClaimByEmail = false,
   apiSettings,
   onSaveAiEvaluation,
+  onVerifyAndClaim,
+  onDeleteResume,
   onClose
 }) => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [aiSource, setAiSource] = useState<'openrouter' | 'fallback' | null>(null);
   const [aiWarning, setAiWarning] = useState<string | null>(null);
+  const [showClaimForm, setShowClaimForm] = useState(false);
+  const [claimEmail, setClaimEmail] = useState('');
+  const [claimError, setClaimError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleExportJSON = () => {
     const reportData = {
@@ -116,12 +129,37 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
   const expContribution = Math.round((score.subScores.experience * weights.experience) / 100);
   const softContribution = Math.round((score.subScores.softSkills * weights.softSkills) / 100);
   const eduContribution = Math.round((score.subScores.education * weights.education) / 100);
-  const projectCount = candidate.workHistory.filter(
-    (w) => w.entryType === 'project' || /project/i.test(w.company || '') || (w.technologies && w.technologies.length > 0)
-  ).length;
+  const projectItems = candidate.workHistory.filter((w) =>
+    isProjectWorkItem(w, candidate.yearsExperience)
+  );
+  const projectCount = projectItems.length;
   const projectVerifiedCount = (score.skillMatchDetails || []).filter(
     (d) => d.matched && /project/i.test(d.evidence)
   ).length;
+
+  const handleClaimSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onVerifyAndClaim || !claimEmail.trim()) return;
+    const ok = onVerifyAndClaim(candidate.id, claimEmail.trim());
+    if (ok) {
+      setShowClaimForm(false);
+      setClaimEmail('');
+      setClaimError(null);
+    } else {
+      setClaimError('Email does not match the resume on file.');
+    }
+  };
+
+  const handleDeleteOwnResume = async () => {
+    if (!onDeleteResume || !isOwnResume || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await onDeleteResume(candidate);
+      onClose();
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 bg-[#0F172A]/70 flex items-center justify-center p-4 overflow-y-auto">
@@ -166,14 +204,28 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             {isOwnResume && (
-              <button
-                type="button"
-                onClick={handleExportJSON}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-line bg-surface-secondary hover:bg-surface-card text-ink-primary transition-colors"
-              >
-                <Download className="w-3.5 h-3.5 text-ink-secondary" />
-                <span>Export</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleExportJSON}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-line bg-surface-secondary hover:bg-surface-card text-ink-primary transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 text-ink-secondary" />
+                  <span>Export</span>
+                </button>
+                {onDeleteResume && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteOwnResume}
+                    disabled={isDeleting}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-accent-danger/45 bg-accent-danger/10 hover:bg-accent-danger/20 text-accent-danger transition-colors disabled:opacity-50"
+                    title="Delete your resume from the database after viewing your score"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{isDeleting ? 'Deleting...' : 'Delete Resume'}</span>
+                  </button>
+                )}
+              </>
             )}
             <button
               type="button"
@@ -188,11 +240,54 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 space-y-5 text-sm">
-          {!isOwnResume && (
-            <div className="bg-surface-nav/80 border border-line rounded-lg px-4 py-3 flex items-start gap-2.5 text-xs text-ink-secondary">
-              <ShieldCheck className="w-4 h-4 text-accent-sage shrink-0 mt-0.5" />
+          {!isOwnResume ? (
+            <div className="bg-surface-nav/80 border border-line rounded-lg px-4 py-3 space-y-2.5 text-xs text-ink-secondary">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-accent-sage shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-ink-primary">Benchmark Mode Only:</strong> Personal contact details, links, employment details, and education are hidden. Only name, skills, fit metrics, and project headings are shown.
+                  </span>
+                </div>
+                {canClaimByEmail && onVerifyAndClaim && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowClaimForm(!showClaimForm);
+                      setClaimError(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium border border-line bg-surface-secondary hover:bg-surface-card text-[#C6DEF4] shrink-0 self-start sm:self-center transition-colors"
+                  >
+                    <KeyRound className="w-3 h-3 text-accent-amber" />
+                    <span>{showClaimForm ? 'Cancel' : 'My Resume? Verify Email'}</span>
+                  </button>
+                )}
+              </div>
+
+              {showClaimForm && canClaimByEmail && onVerifyAndClaim && (
+                <form onSubmit={handleClaimSubmit} className="pt-2 border-t border-line flex flex-col sm:flex-row sm:items-center gap-2">
+                  <input
+                    type="email"
+                    required
+                    placeholder="Enter the email address from your resume to unlock Review & Delete..."
+                    value={claimEmail}
+                    onChange={(e) => setClaimEmail(e.target.value)}
+                    className="flex-1 text-xs px-3 py-1.5 rounded-md border border-line bg-surface-input text-ink-primary focus:border-accent-teal outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3 py-1.5 rounded-md text-xs font-medium text-white bg-accent-teal hover:bg-accent-tealHover transition-colors shrink-0"
+                  >
+                    Verify &amp; Unlock
+                  </button>
+                  {claimError && <span className="text-[11px] text-accent-danger">{claimError}</span>}
+                </form>
+              )}
+            </div>
+          ) : (
+            <div className="bg-surface-nav/70 border border-line rounded-lg px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-ink-secondary">
               <span>
-                <strong className="text-ink-primary">Benchmark Mode Only:</strong> You can review full details only for resumes you uploaded. For other applicants, email, phone, LinkedIn, Drive links, employment details, and education are masked — only name, skills, fit metrics, and project headings are shown to help refine your own resume.
+                <strong className="text-ink-primary">Your Uploaded Resume:</strong> After reviewing your score, you can click <strong className="text-accent-danger">Delete Resume</strong> above to remove it from the database, or leave it anonymized as peer benchmark data.
               </span>
             </div>
           )}
@@ -535,42 +630,37 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
                 Project Headings Only (Details Redacted)
               </h4>
-              {(() => {
-                const projectEntries = candidate.workHistory.filter(
-                  (w) => w.entryType === 'project' || /project/i.test(w.company || '')
-                );
-                return projectEntries.length > 0 ? (
-                  <div className="space-y-2">
-                    {projectEntries.map((proj, idx) => (
-                      <div
-                        key={idx}
-                        className="bg-surface-secondary border border-line px-4 py-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                      >
-                        <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary">
-                          <FolderGit2 className="w-4 h-4 text-accent-amber shrink-0" />
-                          <span>{proj.role}</span>
-                        </div>
-                        {Array.isArray(proj.technologies) && proj.technologies.length > 0 && (
-                          <div className="flex flex-wrap gap-1">
-                            {proj.technologies.slice(0, 6).map((tech, tIdx) => (
-                              <span
-                                key={tIdx}
-                                className="text-[11px] px-2 py-0.5 rounded border border-line bg-surface-nav text-ink-secondary"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+              {projectItems.length > 0 ? (
+                <div className="space-y-2">
+                  {projectItems.map((proj, idx) => (
+                    <div
+                      key={idx}
+                      className="bg-surface-secondary border border-line px-4 py-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary">
+                        <FolderGit2 className="w-4 h-4 text-accent-amber shrink-0" />
+                        <span>{proj.role}</span>
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-ink-secondary">
-                    No standalone project headings listed on this profile.
-                  </p>
-                );
-              })()}
+                      {Array.isArray(proj.technologies) && proj.technologies.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {proj.technologies.slice(0, 6).map((tech, tIdx) => (
+                            <span
+                              key={tIdx}
+                              className="text-[11px] px-2 py-0.5 rounded border border-line bg-surface-nav text-ink-secondary"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-ink-secondary">
+                  No standalone project headings listed on this profile.
+                </p>
+              )}
             </div>
           )}
 

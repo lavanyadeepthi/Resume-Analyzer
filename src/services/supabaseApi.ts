@@ -280,7 +280,25 @@ export async function fetchCandidates(): Promise<Candidate[]> {
     markSupabaseOk();
 
     if (data && data.length > 0) {
-      const mapped = data.map(dbToCandidate);
+      let mapped = data.map(dbToCandidate);
+      const demoSeeds = INITIAL_CANDIDATES.slice(0, 2);
+      const hasAnyDemo = demoSeeds.some((demo) => mapped.some((c) => c.id === demo.id));
+
+      if (!hasAnyDemo) {
+        const insertedDemos: Candidate[] = [];
+        for (const demo of demoSeeds) {
+          const { data: ins, error: demoErr } = await supabase
+            .from('candidates')
+            .upsert(candidateToDb(demo), { onConflict: 'id' })
+            .select()
+            .single();
+          if (!demoErr && ins) {
+            insertedDemos.push(dbToCandidate(ins));
+          }
+        }
+        mapped = [...mapped, ...(insertedDemos.length > 0 ? insertedDemos : demoSeeds)];
+      }
+
       writeLocal(STORAGE_KEYS.candidates, mapped);
       return mapped;
     }

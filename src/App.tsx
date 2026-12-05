@@ -243,6 +243,18 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleVerifyAndClaimResume = (candidateId: string, emailInput: string): boolean => {
+    const target = candidates.find((c) => c.id === candidateId);
+    if (!target || !target.email) return false;
+    const isDemo = target.id.startsWith('22222222-2222-4222-8222-');
+    if (isDemo) return false;
+    if (target.email.trim().toLowerCase() === emailInput.trim().toLowerCase()) {
+      setOwnedCandidateIds(supabaseApi.addOwnedCandidateId(candidateId));
+      return true;
+    }
+    return false;
+  };
+
   const handleDeleteCandidate = async (cand: Candidate) => {
     if (!ownedCandidateIds.includes(cand.id)) return;
     await supabaseApi.deleteCandidate(cand.id);
@@ -533,11 +545,17 @@ export const App: React.FC = () => {
           score={activeCandidateForModal.score}
           job={selectedJob}
           isOwnResume={ownedCandidateIds.includes(activeCandidateForModal.cand.id)}
+          canClaimByEmail={
+            Boolean(activeCandidateForModal.cand.email) &&
+            !activeCandidateForModal.cand.id.startsWith('22222222-2222-4222-8222-')
+          }
           theme={theme}
           apiSettings={apiSettings}
           onSaveAiEvaluation={(res) =>
             handleSaveAiEvaluation(activeCandidateForModal.cand.id, selectedJob.id, res)
           }
+          onVerifyAndClaim={handleVerifyAndClaimResume}
+          onDeleteResume={handleDeleteCandidate}
           onClose={() => setSelectedCandidateId(null)}
         />
       )}
