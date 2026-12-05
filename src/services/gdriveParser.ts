@@ -2,6 +2,7 @@ import { ApiSettings, Candidate } from '../types';
 import { supabase } from './supabaseClient';
 import { generateUuid } from './supabaseApi';
 import { generateSemanticEmbedding, parseResumeTextWithOpenRouter } from './openRouterService';
+import { extractTextFromResumeFile } from './pdfParser';
 
 /**
  * Extracts a Google Drive / Google Docs file ID from shareable URLs.
@@ -27,6 +28,15 @@ export function extractGDriveFileId(url: string): string | null {
   return null;
 }
 
+function decodeBase64PdfToFile(base64: string, fileId: string): File {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new File([bytes], `GoogleDrive_${fileId}.pdf`, { type: 'application/pdf' });
+}
+
 export async function parseGoogleDriveResume(
   driveUrl: string,
   overrideName: string | undefined,
@@ -36,7 +46,7 @@ export async function parseGoogleDriveResume(
   const fileId = extractGDriveFileId(cleanUrl);
   if (!fileId) {
     throw new Error(
-      'Please enter a valid Google Drive or Google Docs link (e.g. https://drive.google.com/file/d/<ID>/view).'
+      'Please enter a valid Google Drive file or Google Docs link (e.g. https://drive.google.com/file/d/<ID>/view).'
     );
   }
 
@@ -52,16 +62,22 @@ export async function parseGoogleDriveResume(
 
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
     if (contentType.includes('application/json')) {
-      const payload = (await res.json()) as { rawText?: string; error?: string };
+      const payload = (await res.json()) as {
+        rawText?: string;
+        pdfBase64?: string;
+        error?: string;
+      };
       if (!res.ok) {
         throw new Error(payload.error || `Google Drive import failed (HTTP ${res.status}).`);
       }
       if (payload.rawText && payload.rawText.trim().length > 20) {
         extractedText = payload.rawText.trim();
+      } else if (payload.pdfBase64) {
+        const pdfFile = decodeBase64PdfToFile(payload.pdfBase64, fileId);
+        extractedText = await extractTextFromResumeFile(pdfFile);
       }
     }
   } catch (err) {
-    // Re-throw explicit API errors (private file, scanned PDF, unsupported type)
     if (
       err instanceof Error &&
       !err.message.includes('Failed to fetch') &&
@@ -71,7 +87,7 @@ export async function parseGoogleDriveResume(
     }
   }
 
-  // 2. Fallback to Supabase Edge Function `gdrive-parse` if `/api/gdrive-parse` is not present (e.g. local Vite dev)
+  // 2. Fallback to Supabase Edge Function `gdrive-parse` if `/api/gdrive-parse` is unavailable (e.g. local Vite dev)
   if (!extractedText) {
     try {
       const { data, error } = await supabase.functions.invoke('gdrive-parse', {
@@ -88,7 +104,7 @@ export async function parseGoogleDriveResume(
 
   if (!extractedText) {
     throw new Error(
-      'Could not read the resume content from this Google Drive link. Ensure the file is shared as "Anyone with the link" or use the "Upload PDF / File" tab to upload it directly.'
+      'Could not read the resume content from this Google Drive link. Ensure the file is shared as "Anyone with the link (Viewer)" or use the "Upload PDF" tab.'
     );
   }
 

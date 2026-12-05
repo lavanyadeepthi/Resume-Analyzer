@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ExternalLink, Search, Database, ArrowUpDown, Trash2 } from 'lucide-react';
 import { Candidate, CandidateScore, JobDescription, ThemeMode } from '../types';
+import { termAppearsInText } from '../services/vectorEngine';
 
 interface CandidateLeaderboardProps {
   candidates: Candidate[];
@@ -209,12 +210,19 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
                     <td className="py-3.5 px-3">
                       <div className="flex flex-wrap gap-1.5 max-w-sm">
                         {cand.skills.slice(0, 4).map((skill, sIdx) => {
-                          const isMatched = score.matchedSkills.some(
-                            (ms) =>
-                              ms.toLowerCase() === skill.toLowerCase() ||
-                              skill.toLowerCase().includes(ms.toLowerCase()) ||
-                              ms.toLowerCase().includes(skill.toLowerCase())
-                          );
+                          const skillLower = skill.toLowerCase();
+                          const isMatched =
+                            score.matchedSkills.some(
+                              (ms) =>
+                                ms.toLowerCase() === skillLower ||
+                                termAppearsInText(ms.toLowerCase(), skillLower) ||
+                                termAppearsInText(skillLower, ms.toLowerCase())
+                            ) ||
+                            Boolean(
+                              score.skillMatchDetails?.some(
+                                (d) => d.matched && termAppearsInText(d.evidence.toLowerCase(), skillLower)
+                              )
+                            );
                           return (
                             <span
                               key={sIdx}

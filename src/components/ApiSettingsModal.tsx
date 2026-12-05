@@ -92,8 +92,8 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
               className={`w-full text-xs px-3 py-2 rounded-md border outline-none transition-colors ${inputClass}`}
             >
               <option value="openai/gpt-4o-mini">openai/gpt-4o-mini (Fast &amp; Reliable)</option>
-              <option value="anthropic/claude-sonnet-5.5">anthropic/claude-sonnet-5.5</option>
-              <option value="google/gemini-4-hydrogen">google/gemini-4-hydrogen</option>
+              <option value="anthropic/claude-3.5-sonnet">anthropic/claude-3.5-sonnet</option>
+              <option value="google/gemini-2.5-flash">google/gemini-2.5-flash</option>
               <option value="meta-llama/llama-3.3-70b-instruct">meta-llama/llama-3.3-70b-instruct</option>
             </select>
           </div>

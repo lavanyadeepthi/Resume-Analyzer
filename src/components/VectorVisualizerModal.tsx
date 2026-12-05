@@ -1,7 +1,11 @@
 import React from 'react';
 import { X, Database } from 'lucide-react';
 import { Candidate, JobDescription, ThemeMode } from '../types';
-import { generateTextEmbedding, calculateCosineSimilarity } from '../services/vectorEngine';
+import {
+  generateTextEmbedding,
+  calculateCosineSimilarity,
+  isDenseNeuralEmbedding
+} from '../services/vectorEngine';
 
 interface VectorVisualizerModalProps {
   candidate: Candidate;
@@ -15,12 +19,23 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
   job,
   onClose
 }) => {
-  const candidateVec =
-    candidate.embedding || generateTextEmbedding(candidate.rawText || candidate.skills.join(' '));
-  const jobVec =
-    job.embedding ||
-    generateTextEmbedding(`${job.title} ${job.description} ${job.requiredSkills.join(' ')}`);
+  const candDense = isDenseNeuralEmbedding(candidate.embedding);
+  const jobDense = isDenseNeuralEmbedding(job.embedding);
+  const sameStoredSpace =
+    Array.isArray(candidate.embedding) &&
+    candidate.embedding.length === 1536 &&
+    Array.isArray(job.embedding) &&
+    job.embedding.length === 1536 &&
+    candDense === jobDense;
+
+  const candidateVec = sameStoredSpace
+    ? candidate.embedding!
+    : generateTextEmbedding(`${candidate.rawText || ''} \n Skills: ${candidate.skills.join(', ')}`);
+  const jobVec = sameStoredSpace
+    ? job.embedding!
+    : generateTextEmbedding(`${job.title}\nRequired Skills: ${job.requiredSkills.join(', ')}\n${job.description}`);
   const cosineScore = calculateCosineSimilarity(candidateVec, jobVec);
+  const vectorSpaceLabel = sameStoredSpace && candDense ? 'OpenRouter 1536-dim' : 'Local Semantic 1536-dim';
 
   const sampleDimensions = 64;
   const candSample = candidateVec.slice(0, sampleDimensions);
@@ -76,7 +91,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-ink-primary">First 64 Dimensions Sample</span>
-              <span className="font-mono text-ink-secondary">L2 Norm = 1.0000</span>
+              <span className="font-mono text-ink-secondary">{vectorSpaceLabel} · L2 = 1.0000</span>
             </div>
 
             {/* Candidate Sub-Vector */}

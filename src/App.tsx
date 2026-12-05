@@ -82,9 +82,14 @@ export const App: React.FC = () => {
       });
       setBackendStatus(supabaseApi.getBackendStatus());
 
-      // Generate real 1536-dim embedding for active job if missing
+      // Generate 1536-dim embedding for active job if missing or upgrade local vector when live OpenRouter key is enabled
       let jobVec = selectedJob.embedding;
-      if (!jobVec || jobVec.length !== 1536) {
+      const shouldUpgradeToDense =
+        apiSettings.useLiveApi &&
+        Boolean(apiSettings.openRouterApiKey.trim()) &&
+        !isDenseNeuralEmbedding(jobVec);
+
+      if (!jobVec || jobVec.length !== 1536 || shouldUpgradeToDense) {
         jobVec = await generateSemanticEmbedding(
           `${selectedJob.title}\nRequired Skills: ${selectedJob.requiredSkills.join(', ')}\n${selectedJob.description}`,
           apiSettings
@@ -108,7 +113,13 @@ export const App: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [selectedJob.id, apiSettings.pineconeApiKey, apiSettings.pineconeIndexName]);
+  }, [
+    selectedJob.id,
+    apiSettings.pineconeApiKey,
+    apiSettings.pineconeIndexName,
+    apiSettings.openRouterApiKey,
+    apiSettings.useLiveApi
+  ]);
 
   // Fixed enterprise dark theme
   const [theme] = useState<ThemeMode>('dark');
@@ -135,6 +146,13 @@ export const App: React.FC = () => {
     });
     return scoreMap;
   }, [candidates, selectedJob, savedScores, pineconeScores]);
+
+  const topRankedCandidate = useMemo(() => {
+    if (candidates.length === 0) return null;
+    return [...candidates].sort(
+      (a, b) => (candidateScores[b.id]?.overallMatchScore ?? 0) - (candidateScores[a.id]?.overallMatchScore ?? 0)
+    )[0];
+  }, [candidates, candidateScores]);
 
   const activeCandidateForModal = useMemo(() => {
     if (!selectedCandidateId) return null;
@@ -211,6 +229,9 @@ export const App: React.FC = () => {
   const handleDeleteCandidate = async (cand: Candidate) => {
     await supabaseApi.deleteCandidate(cand.id);
     setCandidates((prev) => prev.filter((c) => c.id !== cand.id));
+    setSavedScores((prev) =>
+      Object.fromEntries(Object.entries(prev).filter(([, s]) => s.candidateId !== cand.id))
+    );
     if (selectedCandidateId === cand.id) {
       setSelectedCandidateId(null);
     }
@@ -289,7 +310,7 @@ export const App: React.FC = () => {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenVectorVisualizer={() => setVectorModalCand(candidates[0] || null)}
+        onOpenVectorVisualizer={() => setVectorModalCand(topRankedCandidate)}
       />
 
       {/* Main Workspace */}
@@ -440,8 +461,9 @@ export const App: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setVectorModalCand(candidates[0] || null)}
-                className="px-4 py-2 rounded-md text-xs font-medium text-white bg-accent-teal hover:bg-accent-tealHover transition-colors shrink-0"
+                disabled={!topRankedCandidate}
+                onClick={() => setVectorModalCand(topRankedCandidate)}
+                className="px-4 py-2 rounded-md text-xs font-medium text-white bg-accent-teal hover:bg-accent-tealHover transition-colors shrink-0 disabled:opacity-50"
               >
                 Inspect Top Candidate Matrix
               </button>

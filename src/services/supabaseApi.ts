@@ -325,6 +325,12 @@ export async function deleteCandidate(id: string): Promise<void> {
   const localList = readLocal<Candidate[]>(STORAGE_KEYS.candidates, INITIAL_CANDIDATES);
   writeLocal(STORAGE_KEYS.candidates, localList.filter((c) => c.id !== id));
 
+  const localScores = readLocal<Record<string, CandidateScore>>(STORAGE_KEYS.scores, {});
+  const cleanedScores = Object.fromEntries(
+    Object.entries(localScores).filter(([, s]) => s.candidateId !== id)
+  );
+  writeLocal(STORAGE_KEYS.scores, cleanedScores);
+
   if (!isValidUuid(id)) return;
 
   try {
@@ -413,6 +419,12 @@ export async function createJob(job: Partial<JobDescription>): Promise<JobDescri
 export async function deleteJob(id: string): Promise<void> {
   const localList = readLocal<JobDescription[]>(STORAGE_KEYS.jobs, INITIAL_JOBS);
   writeLocal(STORAGE_KEYS.jobs, localList.filter((j) => j.id !== id));
+
+  const localScores = readLocal<Record<string, CandidateScore>>(STORAGE_KEYS.scores, {});
+  const cleanedScores = Object.fromEntries(
+    Object.entries(localScores).filter(([, s]) => s.jobId !== id)
+  );
+  writeLocal(STORAGE_KEYS.scores, cleanedScores);
 
   if (!isValidUuid(id)) return;
 
