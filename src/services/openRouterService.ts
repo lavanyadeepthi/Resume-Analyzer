@@ -7,7 +7,12 @@ import {
   WorkExperienceItem
 } from '../types';
 import { supabase } from './supabaseClient';
-import { evaluateSkillsSemantically, generateTextEmbedding, termAppearsInText } from './vectorEngine';
+import {
+  evaluateSkillsSemantically,
+  generateTextEmbedding,
+  normalizeResumeText,
+  termAppearsInText
+} from './vectorEngine';
 
 export const DEFAULT_OPENROUTER_MODEL = 'openai/gpt-4o-mini';
 
@@ -31,15 +36,17 @@ export interface AiAnalysisResult {
 }
 
 const KNOWN_SKILLS = [
-  'React', 'React.js', 'TypeScript', 'JavaScript', 'ES6', 'ES6+', 'HTML5', 'HTML', 'CSS3', 'CSS',
-  'SCSS', 'Sass', 'Tailwind CSS', 'Bootstrap', 'Material UI', 'MUI', 'Chakra UI', 'Shadcn',
-  'Next.js', 'Redux', 'Zustand', 'Vue', 'Angular', 'Svelte', 'Node.js', 'Express', 'Express.js', 'NestJS',
-  'Python', 'FastAPI', 'Django', 'Flask', 'PostgreSQL', 'SQL', 'MySQL', 'SQLite', 'Prisma', 'Supabase',
-  'MongoDB', 'Redis', 'Firebase', 'GraphQL', 'REST API', 'Axios', 'Postman', 'Swagger', 'WebSockets',
-  'Docker', 'Kubernetes', 'AWS', 'GCP', 'Azure', 'Vercel', 'Linux', 'Git', 'GitHub', 'GitLab', 'CI/CD',
-  'GitHub Actions', 'OpenRouter', 'OpenAI API', 'LangChain', 'PyTorch', 'Vector Search', 'Pinecone',
+  'React', 'React.js', 'ReactJS', 'TypeScript', 'JavaScript', 'ES6', 'ES6+', 'HTML5', 'HTML', 'CSS3', 'CSS',
+  'SCSS', 'Sass', 'Tailwind CSS', 'Tailwind', 'Bootstrap', 'Bootstrap 5', 'Material UI', 'MUI', 'Chakra UI', 'Shadcn',
+  'Next.js', 'Redux', 'Redux Toolkit', 'Context API', 'Zustand', 'React Router', 'Vue', 'Angular', 'Svelte',
+  'Node.js', 'Express', 'Express.js', 'NestJS', 'Python', 'FastAPI', 'Django', 'Flask', 'PostgreSQL', 'SQL',
+  'MySQL', 'SQLite', 'Prisma', 'Supabase', 'MongoDB', 'Redis', 'Firebase', 'GraphQL', 'REST API', 'RESTful APIs',
+  'RESTful', 'Fetch API', 'Axios', 'Postman', 'Swagger', 'WebSockets', 'JSON', 'JWT', 'OAuth',
+  'Docker', 'Kubernetes', 'AWS', 'GCP', 'Azure', 'Vercel', 'Netlify', 'Render', 'Linux', 'Git', 'GitHub', 'GitLab', 'CI/CD',
+  'GitHub Actions', 'Vite', 'Webpack', 'OpenRouter', 'OpenAI API', 'LangChain', 'PyTorch', 'Vector Search', 'Pinecone',
   'pgvector', 'RAG', 'Jest', 'Vitest', 'Cypress', 'Playwright', 'Figma', 'Responsive Web Design',
-  'Responsive Design', 'State Management', 'Web Vitals', 'Java', 'C++', 'Data Structures', 'Algorithms'
+  'Responsive Design', 'Responsive', 'Mobile-First', 'State Management', 'Web Vitals', 'OOP', 'Java', 'C++', 'C',
+  'Data Structures', 'Algorithms'
 ];
 
 const embeddingCache = new Map<string, number[]>();
@@ -349,16 +356,82 @@ export interface ParsedResumeFields {
   workHistory: WorkExperienceItem[];
 }
 
+function isStandaloneHeading(line: string, pattern: RegExp): boolean {
+  const clean = line.replace(/[:\-_=•*\s]+$/g, '').replace(/^[-•*\s]+/, '').trim();
+  return clean.length > 0 && clean.length <= 45 && pattern.test(clean);
+}
+
+const SECTION_HEADING_END_RE =
+  /^(?:EDUCATION|ACADEMIC\s+QUALIFICATIONS?|QUALIFICATIONS?|CERTIFICATIONS?|COURSES?|ACHIEVEMENTS?|AWARDS?|HONORS?|PUBLICATIONS?|EXTRACURRICULAR|ACTIVITIES|VOLUNTEER|LEADERSHIP|DECLARATION|LANGUAGES?|HOBBIES|INTERESTS|REFERENCES|SUMMARY|CAREER\s+OBJECTIVE|OBJECTIVE|PROFILE|WORK\s+EXPERIENCE|EXPERIENCE|EMPLOYMENT|INTERNSHIPS?|TECHNICAL\s+SKILLS|CORE\s+SKILLS|KEY\s+SKILLS|SKILLS|TECH\s+STACK|PROGRAMMING\s+LANGUAGES)$/i;
+
+const PROJECT_SECTION_START_RE =
+  /^(?:ACADEMIC\s+PROJECTS?|PERSONAL\s+PROJECTS?|TECHNICAL\s+PROJECTS?|KEY\s+PROJECTS?|MAJOR\s+PROJECTS?|MINI\s+PROJECTS?|RELEVANT\s+PROJECTS?|PROJECT\s+WORK|PROJECT\s+EXPERIENCE|CAPSTONE\s+PROJECTS?|PROJECTS?\s*(?:&|AND)\s*INTERNSHIPS?|PROJECTS?)$/i;
+
+const SKILLS_SECTION_START_RE =
+  /^(?:TECHNICAL\s+SKILLS|CORE\s+SKILLS|KEY\s+SKILLS|SKILLS\s*(?:&|AND)\s*TOOLS|TOOLS\s*(?:&|AND)\s*TECHNOLOGIES|PROGRAMMING\s+LANGUAGES|TECH\s+STACK|CORE\s+COMPETENCIES|COMPETENCIES|TECHNOLOGIES|SKILLS)$/i;
+
+const WORK_SECTION_START_RE =
+  /^(?:WORK\s+EXPERIENCE|PROFESSIONAL\s+EXPERIENCE|EXPERIENCE|EMPLOYMENT\s+HISTORY|EMPLOYMENT|INTERNSHIPS?|INTERNSHIP\s+EXPERIENCE)$/i;
+
+function extractSectionLines(rawText: string, startRegex: RegExp): string[] {
+  const lines = normalizeResumeText(rawText)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let inSection = false;
+  const collected: string[] = [];
+
+  for (const line of lines) {
+    if (!inSection) {
+      if (isStandaloneHeading(line, startRegex)) {
+        inSection = true;
+      }
+      continue;
+    }
+
+    if (isStandaloneHeading(line, SECTION_HEADING_END_RE) && !isStandaloneHeading(line, startRegex)) {
+      break;
+    }
+    collected.push(line);
+  }
+
+  return collected;
+}
+
 function estimateYearsFromResume(rawText: string): number {
-  const expMatch = rawText.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of\s+)?(?:experience|exp)?/i);
+  const normalized = normalizeResumeText(rawText);
+  const expMatch = normalized.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of\s+)?(?:experience|exp)?/i);
   if (expMatch) {
     return Math.min(35, parseFloat(expMatch[1]));
   }
 
-  // Look for work/internship year ranges (e.g. "2023 - 2025", "2024 - Present") excluding education sections if possible
-  const expSectionMatch = rawText.match(/(?:EXPERIENCE|INTERNSHIP|EMPLOYMENT)[\s\S]{0,1200}/i);
-  const target = expSectionMatch ? expSectionMatch[0] : '';
-  const yearRanges = Array.from(target.matchAll(/(20\d{2})\s*[-–to]+\s*(20\d{2}|present|current)/gi));
+  const workLines = extractSectionLines(normalized, WORK_SECTION_START_RE).join(' ');
+  const target = workLines || (normalized.match(/(?:EXPERIENCE|INTERNSHIP|EMPLOYMENT)[\s\S]{0,1200}/i)?.[0] || '');
+  const monthMap: Record<string, number> = {
+    jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+    jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+  };
+  const monthRangeMatches = Array.from(
+    target.matchAll(
+      /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(20\d{2})\s*[-–to]+\s*(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(20\d{2})|(present|current))/gi
+    )
+  );
+  if (monthRangeMatches.length > 0) {
+    let totalMonths = 0;
+    const now = new Date();
+    for (const m of monthRangeMatches) {
+      const startM = monthMap[m[1].toLowerCase().slice(0, 3)] ?? 0;
+      const startY = parseInt(m[2], 10);
+      const endM = m[5] ? now.getMonth() : monthMap[(m[3] || 'dec').toLowerCase().slice(0, 3)] ?? 6;
+      const endY = m[5] ? now.getFullYear() : parseInt(m[4], 10);
+      const diff = (endY - startY) * 12 + (endM - startM) + 1;
+      if (diff > 0 && diff <= 180) totalMonths += diff;
+    }
+    if (totalMonths > 0) return Math.min(30, parseFloat((totalMonths / 12).toFixed(1)));
+  }
+
+  const yearRanges = Array.from(target.matchAll(/(20\d{2})\s*[-to]+\s*(20\d{2}|present|current)/gi));
   if (yearRanges.length > 0) {
     let totalYears = 0;
     const currentYear = new Date().getFullYear();
@@ -376,15 +449,8 @@ function estimateYearsFromResume(rawText: string): number {
 }
 
 function extractProjectsFromRawText(rawText: string): WorkExperienceItem[] {
-  const projMatch = rawText.match(
-    /(?:^|\n)\s*(?:ACADEMIC\s+PROJECTS|PERSONAL\s+PROJECTS|KEY\s+PROJECTS|PROJECTS)\s*:?\s*\n([\s\S]{1,3500}?)(?=\n\s*(?:EDUCATION|CERTIFICATIONS|ACHIEVEMENTS|AWARDS|PUBLICATIONS|EXTRACURRICULAR|DECLARATION|LANGUAGES|HOBBIES|INTERESTS|REFERENCES)\b|$)/i
-  );
-  if (!projMatch?.[1]) return [];
-
-  const blockLines = projMatch[1]
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
+  const blockLines = extractSectionLines(rawText, PROJECT_SECTION_START_RE);
+  if (blockLines.length === 0) return [];
 
   const projects: WorkExperienceItem[] = [];
   let currentTitle = '';
@@ -408,7 +474,7 @@ function extractProjectsFromRawText(rawText: string): WorkExperienceItem[] {
       technologies: techList,
       highlights:
         currentBullets.length > 0
-          ? currentBullets.slice(0, 5)
+          ? currentBullets.slice(0, 6)
           : [`Implemented ${currentTitle}${techList.length > 0 ? ` using ${techList.join(', ')}` : ''}.`]
     });
     currentTitle = '';
@@ -418,36 +484,53 @@ function extractProjectsFromRawText(rawText: string): WorkExperienceItem[] {
 
   for (const line of blockLines) {
     const techLineMatch = line.match(
-      /^(?:[-•*]\s*)?(?:tech\s*stack|technologies(?:\s+used)?|tools(?:\s+used)?|built\s+with|stack)\s*:\s*(.+)$/i
+      /^(?:[-•*]\s*)?(?:tech\s*stack|technologies(?:\s+used)?|tools(?:\s+used)?|built\s+with|skills\s+used|environment|stack)\s*:\s*(.+)$/i
     );
     if (techLineMatch?.[1]) {
       techLineMatch[1]
         .split(/[,|/;]+/)
         .map((t) => t.replace(/[.;]+$/, '').trim())
-        .filter((t) => t.length >= 2 && t.length <= 36)
+        .filter((t) => t.length >= 2 && t.length <= 40)
         .forEach((t) => currentTechs.add(t));
       continue;
     }
 
     const isBullet = /^[-•*]\s+/.test(line);
+    const numberedTitleMatch = line.match(/^\d+[.)]\s+(.+)$/);
+    const cleanCandidate = (numberedTitleMatch ? numberedTitleMatch[1] : line).replace(/^[-•*]\s+/, '').trim();
+    const hasDelimiterTitle = /\s*(?:\||—|--|\s-\s)\s*/.test(cleanCandidate) && cleanCandidate.length <= 110;
     const looksLikeProjectHeader =
-      !isBullet &&
-      line.length >= 3 &&
-      line.length <= 95 &&
-      !/[.!?]$/.test(line);
+      Boolean(numberedTitleMatch) ||
+      hasDelimiterTitle ||
+      (!isBullet &&
+        cleanCandidate.length >= 3 &&
+        cleanCandidate.length <= 95 &&
+        !/[.!?]$/.test(cleanCandidate) &&
+        !/^(?:built|developed|implemented|created|designed|integrated|deployed|used|worked|managed|led)\b/i.test(
+          cleanCandidate
+        ));
 
     if (looksLikeProjectHeader && (currentTitle || currentBullets.length > 0)) {
       flushProject();
     }
 
     if (!currentTitle && looksLikeProjectHeader) {
-      const pipeSplit = line.split(/\s*\|\s*/);
-      currentTitle = pipeSplit[0].trim();
-      if (pipeSplit[1]) {
-        pipeSplit[1]
+      const parts = cleanCandidate.split(/\s*(?:\||—|--|\s-\s)\s*/);
+      currentTitle = parts[0].replace(/\s*\([^)]*(?:20\d{2}|present)[^)]*\)\s*$/i, '').trim();
+      const parenTech = currentTitle.match(/\(([^)]+)\)$/);
+      if (parenTech?.[1] && parenTech[1].includes(',')) {
+        parenTech[1]
           .split(/[,/]+/)
           .map((t) => t.trim())
-          .filter((t) => t.length >= 2 && t.length <= 30)
+          .filter((t) => t.length >= 2 && t.length <= 32)
+          .forEach((t) => currentTechs.add(t));
+        currentTitle = currentTitle.replace(/\([^)]+\)$/, '').trim();
+      }
+      if (parts[1]) {
+        parts[1]
+          .split(/[,/]+/)
+          .map((t) => t.trim())
+          .filter((t) => t.length >= 2 && t.length <= 32 && !/^20\d{2}|github|live|demo$/i.test(t))
           .forEach((t) => currentTechs.add(t));
       }
     } else {
@@ -456,36 +539,39 @@ function extractProjectsFromRawText(rawText: string): WorkExperienceItem[] {
   }
   flushProject();
 
-  return projects.slice(0, 6);
+  return projects.slice(0, 8);
 }
 
 /**
  * Deterministic local resume extractor that ONLY extracts facts present in rawText (never invents fake jobs/phones).
  */
 export function parseResumeTextLocally(rawText: string, overrideName?: string): ParsedResumeFields {
-  const lines = rawText
+  const cleanRawText = normalizeResumeText(rawText);
+  const lines = cleanRawText
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
 
-  const emailMatch = rawText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-  const phoneMatch = rawText.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3,5}\)|\d{3,5})[\s.-]?\d{3,5}[\s.-]?\d{3,5}/);
-  const linkedinMatch = rawText.match(/https?:\/\/(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9_-]+/i);
-  const githubMatch = rawText.match(/https?:\/\/(?:www\.)?github\.com\/[a-zA-Z0-9_-]+/i);
+  const emailMatch = cleanRawText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  const phoneMatch = cleanRawText.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3,5}\)|\d{3,5})[\s.-]?\d{3,5}[\s.-]?\d{3,5}/);
+  const linkedinMatch = cleanRawText.match(/https?:\/\/(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9_-]+/i);
+  const githubMatch = cleanRawText.match(/https?:\/\/(?:www\.)?github\.com\/[a-zA-Z0-9_-]+/i);
 
-  const lower = rawText.toLowerCase();
+  const lower = cleanRawText.toLowerCase();
   const matchedKnown = KNOWN_SKILLS.filter((skill) => termAppearsInText(lower, skill));
-  const extractedProjects = extractProjectsFromRawText(rawText);
+  const extractedProjects = extractProjectsFromRawText(cleanRawText);
   const projectTechs = extractedProjects.flatMap((p) => p.technologies || []);
 
-  // Also capture comma/pipe-separated items explicitly listed under a Skills section
-  const skillsSectionMatch = rawText.match(
-    /(?:^|\n)\s*(?:TECHNICAL\s+SKILLS|CORE\s+SKILLS|SKILLS|TECHNOLOGIES|TECH\s+STACK|COMPETENCIES)\s*:?\s*\n?([\s\S]{1,600}?)(?=\n\s*(?:EXPERIENCE|WORK\s+EXPERIENCE|EMPLOYMENT|PROJECTS|ACADEMIC\s+PROJECTS|PERSONAL\s+PROJECTS|EDUCATION|INTERNSHIP|CERTIFICATIONS|ACHIEVEMENTS|SUMMARY)\b|$)/i
-  );
+  // Capture comma/pipe/bullet items explicitly listed under any Skills section
+  const skillsLines = extractSectionLines(cleanRawText, SKILLS_SECTION_START_RE);
   const sectionSkills: string[] = [];
-  if (skillsSectionMatch?.[1]) {
-    const rawItems = skillsSectionMatch[1]
-      .replace(/\b(?:languages|frontend|backend|frameworks|databases|tools|cloud|libraries|other)\s*:\s*/gi, ', ')
+  if (skillsLines.length > 0) {
+    const rawItems = skillsLines
+      .join(', ')
+      .replace(
+        /\b(?:programming\s+languages|web\s+technologies|frameworks\s*(?:&|and)?\s*libraries|tools\s*(?:&|and)?\s*platforms|version\s+control|ui\/styling|languages|frontend|backend|frameworks|databases|libraries|tools|cloud|other|apis)\s*:\s*/gi,
+        ', '
+      )
       .split(/[,|\n•·;/]+/)
       .map((s) => s.replace(/^[-*\s]+/, '').replace(/[.;]+$/, '').trim())
       .filter((s) => s.length >= 2 && s.length <= 36 && !/\d{4}/.test(s));
@@ -512,31 +598,48 @@ export function parseResumeTextLocally(rawText: string, overrideName?: string): 
   );
 
   const fullName = (overrideName?.trim() || firstLineName || 'Candidate').split('|')[0].trim();
-  const yearsExperience = estimateYearsFromResume(rawText);
+  const yearsExperience = estimateYearsFromResume(cleanRawText);
 
   // Extract education line if present
   const eduLines = lines.filter((l) =>
-    /(B\.?S\.?|M\.?S\.?|B\.?Tech|M\.?Tech|B\.?E\.?|MCA|BCA|Bachelor|Master|University|Institute|College)/i.test(l)
+    /(B\.?S\.?|M\.?S\.?|B\.?Tech|M\.?Tech|B\.?E\.?|MCA|BCA|B\.?Sc|M\.?Sc|Bachelor|Master|Diploma|University|Institute|College)/i.test(l)
   );
   const education: EducationItem[] =
     eduLines.length > 0
       ? [
           {
             institution: eduLines[0].slice(0, 80),
-            degree: eduLines[1]?.slice(0, 80) || 'Degree listed in resume',
+            degree: eduLines[1]?.slice(0, 80) || eduLines[0].slice(0, 80),
             year: (eduLines.join(' ').match(/20\d{2}|19\d{2}/)?.[0]) || '—'
           }
         ]
       : [];
 
-  // Prefer structured projects if found; add general bullets only if no projects or formal experience found
+  // Extract formal work/internship bullets if present, and combine with extracted projects
+  const workLines = extractSectionLines(cleanRawText, WORK_SECTION_START_RE);
+  const workEntries: WorkExperienceItem[] = [];
+  if (workLines.length > 0) {
+    const workTechs = KNOWN_SKILLS.filter((k) => termAppearsInText(workLines.join(' ').toLowerCase(), k));
+    workEntries.push({
+      company: 'From Resume Experience',
+      role:
+        workLines.find((l) => /(engineer|developer|intern|analyst|designer|architect|trainee)/i.test(l)) ||
+        'Experience',
+      duration: yearsExperience > 0 ? `${yearsExperience} yrs` : 'Listed in resume',
+      entryType: 'work',
+      technologies: workTechs,
+      highlights: workLines.map((b) => b.replace(/^[-•*]\s*/, '')).slice(0, 6)
+    });
+  }
+
   const bulletLines = lines
     .filter((l) => l.startsWith('-') || l.startsWith('•') || l.length > 40)
-    .slice(0, 4);
+    .slice(0, 5);
 
+  const combinedHistory = [...workEntries, ...extractedProjects];
   const workHistory: WorkExperienceItem[] =
-    extractedProjects.length > 0
-      ? extractedProjects
+    combinedHistory.length > 0
+      ? combinedHistory
       : bulletLines.length > 0
       ? [
           {
@@ -634,7 +737,8 @@ Respond ONLY with valid JSON:
     const rawSkillCandidates = [
       ...(Array.isArray(parsed.skills)
         ? parsed.skills.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
-        : local.skills),
+        : []),
+      ...local.skills,
       ...mergedWorkHistory.flatMap((w) => w.technologies || [])
     ];
     const dedupMap = new Map<string, string>();
@@ -659,10 +763,62 @@ Respond ONLY with valid JSON:
           ? Math.max(0, parsed.yearsExperience)
           : local.yearsExperience,
       skills: Array.from(dedupMap.values()),
-      education: Array.isArray(parsed.education) ? parsed.education : local.education,
+      education: Array.isArray(parsed.education) && parsed.education.length > 0 ? parsed.education : local.education,
       workHistory: mergedWorkHistory
     };
   } catch {
     return local;
   }
+}
+
+/**
+ * Non-destructively enriches a loaded candidate from its stored rawText so previously
+ * uploaded resumes (e.g. from mobile or older parser versions) gain structured projects,
+ * project technologies, and complete skill/education extraction.
+ */
+export function enrichCandidateFromRawText(candidate: Candidate): Candidate {
+  if (!candidate.rawText || candidate.rawText.trim().length < 25) {
+    return candidate;
+  }
+
+  const local = parseResumeTextLocally(candidate.rawText, candidate.fullName);
+  const existingWork = Array.isArray(candidate.workHistory) ? candidate.workHistory : [];
+  const hasStructuredProjects = existingWork.some(
+    (w) => w.entryType === 'project' || (/project/i.test(w.company || '') && Array.isArray(w.technologies) && w.technologies.length > 0)
+  );
+  const localProjects = local.workHistory.filter((w) => w.entryType === 'project');
+
+  const mergedWork = hasStructuredProjects
+    ? existingWork
+    : localProjects.length > 0
+    ? [
+        ...existingWork.filter((w) => w.company !== 'From Uploaded Resume'),
+        ...localProjects
+      ]
+    : existingWork.length > 0
+    ? existingWork
+    : local.workHistory;
+
+  const skillMap = new Map<string, string>();
+  for (const s of [...(candidate.skills || []), ...local.skills, ...mergedWork.flatMap((w) => w.technologies || [])]) {
+    const clean = typeof s === 'string' ? s.trim() : '';
+    const key = clean.toLowerCase();
+    if (clean && !skillMap.has(key)) {
+      skillMap.set(key, clean);
+    }
+  }
+
+  return {
+    ...candidate,
+    email: candidate.email || local.email,
+    phone: candidate.phone || local.phone,
+    yearsExperience:
+      candidate.yearsExperience > 0 ? candidate.yearsExperience : local.yearsExperience,
+    skills: Array.from(skillMap.values()),
+    education:
+      Array.isArray(candidate.education) && candidate.education.length > 0
+        ? candidate.education
+        : local.education,
+    workHistory: mergedWork
+  };
 }

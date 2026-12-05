@@ -24,6 +24,7 @@ import {
 import {
   analyzeResumeWithOpenRouter,
   DEFAULT_API_SETTINGS,
+  enrichCandidateFromRawText,
   generateSemanticEmbedding
 } from './services/openRouterService';
 import {
@@ -65,7 +66,7 @@ export const App: React.FC = () => {
         setSelectedJob(loadedJobs[0]);
       }
       if (loadedCandidates.length > 0) {
-        setCandidates(loadedCandidates);
+        setCandidates(loadedCandidates.map(enrichCandidateFromRawText));
       }
       setBackendStatus(supabaseApi.getBackendStatus());
     }
@@ -180,7 +181,8 @@ export const App: React.FC = () => {
   const handleToggleTheme = () => {};
 
   const handleAddCandidate = async (newCand: Candidate) => {
-    const saved = await supabaseApi.createCandidate(newCand);
+    const enrichedCand = enrichCandidateFromRawText(newCand);
+    const saved = enrichCandidateFromRawText(await supabaseApi.createCandidate(enrichedCand));
     setOwnedCandidateIds(supabaseApi.addOwnedCandidateId(saved.id));
     setCandidates((prev) => [saved, ...prev.filter((c) => c.id !== saved.id)]);
 

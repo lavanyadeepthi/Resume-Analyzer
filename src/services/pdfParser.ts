@@ -1,5 +1,8 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { normalizeResumeText } from './vectorEngine';
+
+export { normalizeResumeText };
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -10,7 +13,7 @@ export async function extractTextFromResumeFile(file: File): Promise<string> {
   const fileName = file.name.toLowerCase();
 
   if (fileName.endsWith('.txt') || fileName.endsWith('.md') || file.type === 'text/plain') {
-    const text = (await file.text()).trim();
+    const text = normalizeResumeText(await file.text());
     if (text.length < 20) {
       throw new Error('The uploaded text file appears to be empty.');
     }
@@ -31,29 +34,43 @@ export async function extractTextFromResumeFile(file: File): Promise<string> {
       const lines: string[] = [];
       let currentLine: string[] = [];
 
-      for (const item of textContent.items as Array<{ str?: string; transform?: number[] }>) {
-        if (!item.str) continue;
+      for (const item of textContent.items as Array<{
+        str?: string;
+        transform?: number[];
+        hasEOL?: boolean;
+      }>) {
+        const str = item.str ?? '';
         const y = Array.isArray(item.transform) ? Math.round(item.transform[5]) : null;
 
-        if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+        if (lastY !== null && y !== null && Math.abs(y - lastY) > 3) {
           if (currentLine.length > 0) {
-            lines.push(currentLine.join(' ').trim());
+            lines.push(currentLine.join(' ').replace(/\s+/g, ' ').trim());
             currentLine = [];
           }
         }
 
-        currentLine.push(item.str);
+        if (str) {
+          currentLine.push(str);
+        }
+
+        if (item.hasEOL && currentLine.length > 0) {
+          lines.push(currentLine.join(' ').replace(/\s+/g, ' ').trim());
+          currentLine = [];
+          lastY = null;
+          continue;
+        }
+
         if (y !== null) lastY = y;
       }
 
       if (currentLine.length > 0) {
-        lines.push(currentLine.join(' ').trim());
+        lines.push(currentLine.join(' ').replace(/\s+/g, ' ').trim());
       }
 
       pages.push(lines.filter(Boolean).join('\n'));
     }
 
-    const fullText = pages.join('\n\n').trim();
+    const fullText = normalizeResumeText(pages.join('\n\n'));
     if (fullText.length < 25) {
       throw new Error(
         'No readable text could be extracted from this PDF (it may be a scanned image PDF). Please paste the resume text directly.'

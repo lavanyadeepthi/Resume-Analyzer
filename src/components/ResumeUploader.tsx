@@ -9,7 +9,7 @@ import {
   Upload
 } from 'lucide-react';
 import { parseGoogleDriveResume } from '../services/gdriveParser';
-import { extractTextFromResumeFile } from '../services/pdfParser';
+import { extractTextFromResumeFile, normalizeResumeText } from '../services/pdfParser';
 import {
   generateSemanticEmbedding,
   parseResumeTextWithOpenRouter
@@ -152,7 +152,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
     try {
       const trimmedName = directName.trim() || undefined;
       const candidate = await buildCandidateFromRawText(
-        rawText.trim(),
+        normalizeResumeText(rawText.trim()),
         trimmedName,
         `${(trimmedName || 'Resume').replace(/\s+/g, '_')}.txt`
       );

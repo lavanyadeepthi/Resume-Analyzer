@@ -129,6 +129,22 @@ const SEMANTIC_CONCEPT_CLUSTERS: Array<{ cluster: string; terms: string[] }> = [
   { cluster: 'frontend_perf', terms: ['web vitals', 'lighthouse', 'state management', 'figma', 'ui/ux', 'design system'] }
 ];
 
+export function normalizeResumeText(raw: string): string {
+  return raw
+    .normalize('NFKC')
+    .replace(/[\u200B-\u200F\uFEFF]/g, '')
+    .replace(/\u00A0/g, ' ')
+    .replace(/[\uF0B7\uF0A7▪▸►➤❖●○■□✓✔]/g, '• ')
+    .replace(/[–—−]/g, '-')
+    .replace(/\bP\s+R\s+O\s+J\s+E\s+C\s+T\s+S\b/gi, 'PROJECTS')
+    .replace(/\bS\s+K\s+I\s+L\s+L\s+S\b/gi, 'SKILLS')
+    .replace(/\bE\s+X\s+P\s+E\s+R\s+I\s+E\s+N\s+C\s+E\b/gi, 'EXPERIENCE')
+    .replace(/\bE\s+D\s+U\s+C\s+A\s+T\s+I\s+O\s+N\b/gi, 'EDUCATION')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -786,10 +802,10 @@ export function evaluateCandidateForJob(
       ? Math.round((detailWeightSum / job.requiredSkills.length) * 100)
       : cosineMatchPercent;
 
-  // Normalize dense cosine (~0.45–0.85 for strong matches) smoothly alongside local cosine
+  // Normalize dense OpenAI cosine (~0.45–0.75 for strong matches) smoothly alongside local cosine
   const semanticSignal =
     sameStoredSpace && candKind === 'openai-dense'
-      ? Math.min(100, Math.round(clampedCosine * 115))
+      ? Math.min(100, Math.round(clampedCosine * 140))
       : cosineMatchPercent;
 
   const technicalSkillScore = Math.min(
@@ -853,6 +869,10 @@ export function evaluateCandidateForJob(
     ? 'openrouter-embedding'
     : 'local-semantic';
 
+  const staleSkillCount = cachedScore ? cachedScore.matchedSkills.length : 0;
+  const shouldUseUpdatedRationale =
+    !cachedScore?.aiRationale || matchedSkills.length > staleSkillCount;
+
   return {
     id: cachedScore?.id || `score_${candidate.id}_${job.id}`,
     candidateId: candidate.id,
@@ -868,7 +888,7 @@ export function evaluateCandidateForJob(
     matchedSkills,
     missingSkills,
     skillMatchDetails,
-    aiRationale: cachedScore?.aiRationale || rationale,
+    aiRationale: shouldUseUpdatedRationale ? rationale : cachedScore!.aiRationale,
     suggestedInterviewQuestions:
       cachedScore?.suggestedInterviewQuestions && cachedScore.suggestedInterviewQuestions.length > 0
         ? cachedScore.suggestedInterviewQuestions
