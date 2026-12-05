@@ -1,4 +1,4 @@
-# TalentFit — AI Resume Screening & Candidate Intelligence
+# TalentFit — AI Powered resume parser and scoring engine
 
 **TalentFit** is a full-stack resume parsing, semantic skill matching, and candidate scoring platform built with React, TypeScript, Vite, Tailwind CSS, OpenRouter, Pinecone, and Supabase (`pgvector`). It evaluates resumes by meaning—factoring in listed skills, **projects and project technologies**, work history, and 1536-dimensional cosine similarity—with transparent plain-English score breakdowns and privacy-protected peer benchmarking.
 
