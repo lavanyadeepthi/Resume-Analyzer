@@ -109,8 +109,11 @@ export async function parseGoogleDriveResume(
   }
 
   const parsed = await parseResumeTextWithOpenRouter(extractedText, overrideName, apiSettings);
+  const projectSummary = parsed.workHistory
+    .map((w) => `${w.role} (${(w.technologies || []).join(', ')}): ${w.highlights.join(' ')}`)
+    .join('\n');
   const embedding = await generateSemanticEmbedding(
-    `${extractedText}\nSkills: ${parsed.skills.join(', ')}`,
+    `${parsed.fullName}\nSkills: ${parsed.skills.join(', ')}\nProjects & Experience:\n${projectSummary}\n${extractedText}`,
     apiSettings
   );
 

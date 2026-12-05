@@ -99,7 +99,14 @@ export interface DbCandidate {
   years_experience: number;
   skills: string[];
   education: Array<{ institution: string; degree: string; year: string }>;
-  work_history: Array<{ company: string; role: string; duration: string; highlights: string[] }>;
+  work_history: Array<{
+    company: string;
+    role: string;
+    duration: string;
+    highlights: string[];
+    technologies?: string[];
+    entryType?: 'work' | 'project';
+  }>;
   embedding?: number[] | string;
   created_at: string;
 }
@@ -413,6 +420,24 @@ export async function createJob(job: Partial<JobDescription>): Promise<JobDescri
   } catch (err) {
     markFallback(err);
     return normalized;
+  }
+}
+
+export async function updateJobEmbedding(id: string, embedding: number[]): Promise<void> {
+  const localList = readLocal<JobDescription[]>(STORAGE_KEYS.jobs, INITIAL_JOBS);
+  writeLocal(
+    STORAGE_KEYS.jobs,
+    localList.map((j) => (j.id === id ? { ...j, embedding } : j))
+  );
+
+  if (!isValidUuid(id)) return;
+
+  try {
+    const { error } = await supabase.from('jobs').update({ embedding }).eq('id', id);
+    if (error) throw error;
+    markSupabaseOk();
+  } catch (err) {
+    markFallback(err);
   }
 }
 

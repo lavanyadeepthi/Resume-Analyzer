@@ -9,6 +9,8 @@ export interface WorkExperienceItem {
   role: string;
   duration: string;
   highlights: string[];
+  technologies?: string[];
+  entryType?: 'work' | 'project';
 }
 
 export interface Candidate {

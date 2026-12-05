@@ -4,7 +4,8 @@ import { Candidate, JobDescription, ThemeMode } from '../types';
 import {
   generateTextEmbedding,
   calculateCosineSimilarity,
-  isDenseNeuralEmbedding
+  detectEmbeddingKind,
+  buildCandidateEmbeddingText
 } from '../services/vectorEngine';
 
 interface VectorVisualizerModalProps {
@@ -19,23 +20,21 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
   job,
   onClose
 }) => {
-  const candDense = isDenseNeuralEmbedding(candidate.embedding);
-  const jobDense = isDenseNeuralEmbedding(job.embedding);
+  const candKind = detectEmbeddingKind(candidate.embedding);
+  const jobKind = detectEmbeddingKind(job.embedding);
   const sameStoredSpace =
-    Array.isArray(candidate.embedding) &&
-    candidate.embedding.length === 1536 &&
-    Array.isArray(job.embedding) &&
-    job.embedding.length === 1536 &&
-    candDense === jobDense;
+    (candKind === 'openai-dense' && jobKind === 'openai-dense') ||
+    (candKind === 'local-concept' && jobKind === 'local-concept');
 
   const candidateVec = sameStoredSpace
     ? candidate.embedding!
-    : generateTextEmbedding(`${candidate.rawText || ''} \n Skills: ${candidate.skills.join(', ')}`);
+    : generateTextEmbedding(buildCandidateEmbeddingText(candidate));
   const jobVec = sameStoredSpace
     ? job.embedding!
     : generateTextEmbedding(`${job.title}\nRequired Skills: ${job.requiredSkills.join(', ')}\n${job.description}`);
-  const cosineScore = calculateCosineSimilarity(candidateVec, jobVec);
-  const vectorSpaceLabel = sameStoredSpace && candDense ? 'OpenRouter 1536-dim' : 'Local Semantic 1536-dim';
+  const cosineScore = Math.max(0, calculateCosineSimilarity(candidateVec, jobVec));
+  const vectorSpaceLabel =
+    sameStoredSpace && candKind === 'openai-dense' ? 'OpenRouter 1536-dim' : 'Local Semantic 1536-dim';
 
   const sampleDimensions = 64;
   const candSample = candidateVec.slice(0, sampleDimensions);

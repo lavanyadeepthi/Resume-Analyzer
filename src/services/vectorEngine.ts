@@ -1,6 +1,8 @@
 import { Candidate, JobDescription, CandidateScore, SkillMatchDetail } from '../types';
 import * as supabaseApi from './supabaseApi';
 
+export type EmbeddingKind = 'openai-dense' | 'legacy-hash' | 'local-concept' | 'none';
+
 /**
  * Strictly synonymous names for the same technology (safe for bidirectional matching).
  */
@@ -104,7 +106,7 @@ const DIRECTED_IMPLICATIONS: Array<{ target: string[]; impliedBy: string[]; stre
 ];
 
 /**
- * Semantic concept clusters used strictly for 1536-dim fallback vector projection.
+ * Semantic concept clusters used for 1536-dim local concept vector projection.
  */
 const SEMANTIC_CONCEPT_CLUSTERS: Array<{ cluster: string; terms: string[] }> = [
   { cluster: 'react', terms: ['react', 'react.js', 'reactjs', 'jsx', 'tsx', 'hooks', 'next.js', 'nextjs', 'redux', 'zustand'] },
@@ -202,6 +204,69 @@ function findInCandidateSkills(candidateSkillsLower: string[], candidateSkillsRa
   return idx >= 0 ? candidateSkillsRaw[idx] : undefined;
 }
 
+interface ProjectContextItem {
+  name: string;
+  technologies: string[];
+  textLower: string;
+}
+
+function extractCandidateProjectContext(candidate: Candidate): ProjectContextItem[] {
+  const projectItems: ProjectContextItem[] = [];
+
+  for (const item of candidate.workHistory || []) {
+    const isProject =
+      item.entryType === 'project' ||
+      /project/i.test(item.company || '') ||
+      (Array.isArray(item.technologies) && item.technologies.length > 0);
+    if (isProject) {
+      const techs = Array.isArray(item.technologies) ? item.technologies : [];
+      projectItems.push({
+        name: item.role || item.company || 'Project',
+        technologies: techs,
+        textLower: `${item.role} ${item.company} ${techs.join(' ')} ${(item.highlights || []).join(' ')}`.toLowerCase()
+      });
+    }
+  }
+
+  return projectItems;
+}
+
+function findInProjectContext(projects: ProjectContextItem[], term: string): string | undefined {
+  for (const proj of projects) {
+    const techMatch = proj.technologies.find((t) => termAppearsInText(t.toLowerCase(), term));
+    if (techMatch) {
+      return `project "${proj.name}" (${techMatch})`;
+    }
+    if (termAppearsInText(proj.textLower, term)) {
+      return `project "${proj.name}"`;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Extracts all technologies + summary text across candidate projects and work history
+ * so vector embeddings strongly represent real project technologies.
+ */
+export function buildCandidateEmbeddingText(candidate: Candidate): string {
+  const workAndProjectLines = (candidate.workHistory || []).map((w) => {
+    const techPart =
+      Array.isArray(w.technologies) && w.technologies.length > 0
+        ? ` | Technologies: ${w.technologies.join(', ')}`
+        : '';
+    return `${w.role} (${w.company})${techPart}: ${(w.highlights || []).join('; ')}`;
+  });
+
+  return [
+    candidate.fullName,
+    `Skills: ${(candidate.skills || []).join(', ')}`,
+    workAndProjectLines.length > 0 ? `Projects & Experience:\n${workAndProjectLines.join('\n')}` : '',
+    candidate.rawText || ''
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 interface EvaluatedSingleSkill {
   detail: SkillMatchDetail;
   weight: number;
@@ -211,6 +276,7 @@ function evaluateSingleRequiredSkill(
   reqSkill: string,
   candidateSkillsRaw: string[],
   candidateSkillsLower: string[],
+  projects: ProjectContextItem[],
   candidateWorkLower: string,
   candidateBodyLower: string
 ): EvaluatedSingleSkill {
@@ -223,7 +289,23 @@ function evaluateSingleRequiredSkill(
 
   const primaryTerms = Array.from(new Set([cleaned, parenStripped].filter(Boolean)));
 
-  // 1. Exact token match in candidate's listed skills
+  // 1. Exact token match demonstrated directly in a project or its technologies
+  for (const pt of primaryTerms) {
+    const projEvidence = findInProjectContext(projects, pt);
+    if (projEvidence) {
+      return {
+        weight: 1.0,
+        detail: {
+          requiredSkill: reqSkill,
+          matched: true,
+          matchType: 'exact',
+          evidence: `Applied in ${projEvidence}`
+        }
+      };
+    }
+  }
+
+  // 2. Exact token match in candidate's listed skills
   for (const pt of primaryTerms) {
     const listed = findInCandidateSkills(candidateSkillsLower, candidateSkillsRaw, pt);
     if (listed) {
@@ -239,7 +321,7 @@ function evaluateSingleRequiredSkill(
     }
   }
 
-  // 2. Exact token match demonstrated in work history / projects
+  // 3. Exact token match demonstrated in work history
   for (const pt of primaryTerms) {
     if (termAppearsInText(candidateWorkLower, pt)) {
       return {
@@ -254,11 +336,23 @@ function evaluateSingleRequiredSkill(
     }
   }
 
-  // 3. Canonical synonym match in listed skills or full resume
+  // 4. Canonical synonym match in projects, listed skills, or full resume
   const allSearchTerms = splitSkillClause(reqSkill);
   for (const baseTerm of allSearchTerms) {
     const synonyms = getSynonymsForTerm(baseTerm);
     for (const syn of synonyms) {
+      const projSyn = findInProjectContext(projects, syn);
+      if (projSyn) {
+        return {
+          weight: 0.98,
+          detail: {
+            requiredSkill: reqSkill,
+            matched: true,
+            matchType: 'semantic',
+            evidence: `Demonstrated in ${projSyn}`
+          }
+        };
+      }
       const listedSyn = findInCandidateSkills(candidateSkillsLower, candidateSkillsRaw, syn);
       if (listedSyn) {
         return {
@@ -285,7 +379,7 @@ function evaluateSingleRequiredSkill(
     }
   }
 
-  // 4. Compound requirement partial check (e.g. "React & Node.js" where parts are distinct stacks)
+  // 5. Compound requirement partial check (e.g. "React & Node.js" where parts are distinct stacks)
   if (subParts.length > 1) {
     const matchedParts: string[] = [];
     for (const part of subParts) {
@@ -319,10 +413,22 @@ function evaluateSingleRequiredSkill(
     }
   }
 
-  // 5. Directed implication (e.g., TypeScript -> JavaScript, Tailwind -> CSS/Responsive, Axios -> REST API)
+  // 6. Directed implication (e.g., TypeScript -> JavaScript, Tailwind -> CSS/Responsive, Axios -> REST API)
   for (const baseTerm of primaryTerms) {
     const implications = getDirectedImplicationsForTerm(baseTerm);
     for (const imp of implications) {
+      const projImp = findInProjectContext(projects, imp.term);
+      if (projImp) {
+        return {
+          weight: imp.strength === 'semantic' ? 0.95 : 0.8,
+          detail: {
+            requiredSkill: reqSkill,
+            matched: true,
+            matchType: imp.strength,
+            evidence: `Applied in ${projImp}`
+          }
+        };
+      }
       const listedImp = findInCandidateSkills(candidateSkillsLower, candidateSkillsRaw, imp.term);
       if (listedImp) {
         return {
@@ -355,7 +461,7 @@ function evaluateSingleRequiredSkill(
       requiredSkill: reqSkill,
       matched: false,
       matchType: 'missing',
-      evidence: 'No direct or semantic evidence found in resume skills or experience'
+      evidence: 'No direct or semantic evidence found in resume skills or projects'
     }
   };
 }
@@ -370,8 +476,9 @@ export function evaluateSkillsSemantically(
   weightedScore: number;
 } {
   const candidateSkillsLower = candidate.skills.map((s) => normalizeSkillPhrase(s));
+  const projects = extractCandidateProjectContext(candidate);
   const candidateWorkLower = candidate.workHistory
-    .map((w) => `${w.role} ${w.company} ${w.highlights.join(' ')}`)
+    .map((w) => `${w.role} ${w.company} ${(w.technologies || []).join(' ')} ${w.highlights.join(' ')}`)
     .join(' \n ')
     .toLowerCase();
   const candidateBodyLower = `${candidate.skills.join(' ')} \n ${candidateWorkLower} \n ${candidate.rawText || ''}`.toLowerCase();
@@ -386,6 +493,7 @@ export function evaluateSkillsSemantically(
       reqSkill,
       candidate.skills,
       candidateSkillsLower,
+      projects,
       candidateWorkLower,
       candidateBodyLower
     );
@@ -405,13 +513,50 @@ export function evaluateSkillsSemantically(
 }
 
 /**
- * Dense neural embeddings (e.g. OpenAI text-embedding-3-small via OpenRouter) contain negative values,
- * whereas local sparse-concept vectors from generateTextEmbedding are strictly non-negative.
- * Prevents comparing incompatible vector spaces across candidates/sessions.
+ * Classifies a 1536-dim vector into its exact source space so genuine OpenRouter
+ * text-embedding-3-small vectors are never compared with legacy Math.sin hash vectors.
+ */
+export function detectEmbeddingKind(vector?: number[]): EmbeddingKind {
+  if (!Array.isArray(vector) || vector.length !== 1536) return 'none';
+
+  let min = Infinity;
+  let maxAbs = 0;
+  let negativeCount = 0;
+  const absValues: number[] = new Array(vector.length);
+
+  for (let i = 0; i < vector.length; i++) {
+    const val = vector[i];
+    if (val < min) min = val;
+    if (val < -1e-6) negativeCount++;
+    const a = Math.abs(val);
+    absValues[i] = a;
+    if (a > maxAbs) maxAbs = a;
+  }
+
+  if (min >= -1e-6) return 'local-concept';
+
+  // Legacy Math.sin(seed) * 0.1 + 0.85 keyword-spike vectors have extreme spikes (>0.16)
+  // while 90%+ of dimensions sit below 0.045. OpenAI text-embedding-3-small follows ~N(0, 0.0255)
+  // with balanced +/- signs (35-65% negative) and smooth coordinates (p90 >= 0.04).
+  absValues.sort((a, b) => a - b);
+  const p90 = absValues[Math.floor(absValues.length * 0.9)];
+  const negRatio = negativeCount / vector.length;
+
+  if (maxAbs > 0.16 && p90 < 0.045) {
+    return 'legacy-hash';
+  }
+  if (negRatio < 0.28 || negRatio > 0.72) {
+    return 'legacy-hash';
+  }
+
+  return 'openai-dense';
+}
+
+/**
+ * Returns true ONLY for genuine OpenAI/OpenRouter dense neural embeddings (never legacy Math.sin hashes).
  */
 export function isDenseNeuralEmbedding(vector?: number[]): boolean {
-  if (!Array.isArray(vector) || vector.length !== 1536) return false;
-  return vector.some((val) => val < -1e-6);
+  return detectEmbeddingKind(vector) === 'openai-dense';
 }
 
 /**
@@ -499,18 +644,52 @@ function evaluateEducationRelevance(candidate: Candidate): number {
   return 78;
 }
 
+function evaluateProjectExperienceAlignment(
+  candidate: Candidate,
+  job: JobDescription,
+  skillMatchDetails: SkillMatchDetail[]
+): number {
+  const projects = extractCandidateProjectContext(candidate);
+  const projectAppliedMatches = skillMatchDetails.filter(
+    (d) => d.matched && /project/i.test(d.evidence)
+  ).length;
+  const matchedRatio =
+    job.requiredSkills.length > 0
+      ? skillMatchDetails.filter((d) => d.matched).length / job.requiredSkills.length
+      : 0;
+  const projectBoost =
+    projects.length > 0
+      ? Math.min(24, projects.length * 6 + projectAppliedMatches * 4)
+      : Math.min(10, projectAppliedMatches * 3);
+
+  if (job.minExperienceYears === 0) {
+    // Entry-level / fresher roles evaluate practical project depth + matched technologies
+    if (projects.length === 0 && candidate.yearsExperience === 0) {
+      return Math.min(82, Math.max(45, Math.round(45 + matchedRatio * 35)));
+    }
+    return Math.min(98, Math.max(50, Math.round(58 + matchedRatio * 24 + projectBoost * 0.65)));
+  }
+
+  const expRatio = candidate.yearsExperience / Math.max(1, job.minExperienceYears);
+  const baseYearsScore = Math.round(expRatio * 88);
+  return Math.min(100, Math.max(25, baseYearsScore + Math.round(projectBoost * 0.5)));
+}
+
 function evaluateSoftSkillEvidence(candidate: Candidate, cosineMatchPercent: number): number {
   const body = `${candidate.workHistory.map((w) => `${w.role} ${w.highlights.join(' ')}`).join(' ')} ${candidate.rawText || ''}`.toLowerCase();
-  const signals = ['architected', 'led', 'mentored', 'collaborated', 'cross-functional', 'agile', 'scrum', 'code review', 'stakeholder', 'production', 'launched', 'designed', 'optimized', 'team'];
+  const signals = [
+    'architected', 'led', 'mentored', 'collaborated', 'cross-functional', 'agile', 'scrum',
+    'code review', 'stakeholder', 'production', 'launched', 'designed', 'optimized', 'team', 'built', 'developed'
+  ];
   const hitCount = signals.filter((s) => termAppearsInText(body, s)).length;
-  const signalScore = Math.min(45, hitCount * 9);
-  const semanticComponent = Math.round(cosineMatchPercent * 0.55);
-  return Math.min(98, Math.max(15, signalScore + semanticComponent));
+  const signalScore = Math.min(48, hitCount * 8);
+  const semanticComponent = Math.round(cosineMatchPercent * 0.52);
+  return Math.min(98, Math.max(20, signalScore + semanticComponent));
 }
 
 /**
- * Evaluates a Candidate against a Job Description consistently using matching-space Vector Similarity
- * and context-aware semantic skill evaluation. Never mixes incompatible vector spaces.
+ * Evaluates a Candidate against a Job Description consistently using matching-space Vector Similarity,
+ * project & technology proof, and directed semantic skill evaluation.
  */
 export function evaluateCandidateForJob(
   candidate: Candidate,
@@ -518,17 +697,16 @@ export function evaluateCandidateForJob(
   cachedScore?: CandidateScore,
   pineconeCosine?: number
 ): CandidateScore {
-  const candDense = isDenseNeuralEmbedding(candidate.embedding);
-  const jobDense = isDenseNeuralEmbedding(job.embedding);
-  const hasRealCandidateEmb = Array.isArray(candidate.embedding) && candidate.embedding.length === 1536;
-  const hasRealJobEmb = Array.isArray(job.embedding) && job.embedding.length === 1536;
+  const candKind = detectEmbeddingKind(candidate.embedding);
+  const jobKind = detectEmbeddingKind(job.embedding);
 
-  // Only compare candidate.embedding & job.embedding directly if BOTH belong to the same vector space.
-  const sameStoredSpace = hasRealCandidateEmb && hasRealJobEmb && candDense === jobDense;
+  // Only compare candidate.embedding & job.embedding directly if BOTH belong to genuine OpenRouter dense space
+  // or BOTH belong to the exact same local-concept vector space (never mix legacy-hash vectors).
+  const sameStoredSpace =
+    (candKind === 'openai-dense' && jobKind === 'openai-dense') ||
+    (candKind === 'local-concept' && jobKind === 'local-concept');
 
-  const candidateLocalVec = generateTextEmbedding(
-    `${candidate.rawText || ''} \n Skills: ${candidate.skills.join(', ')}`
-  );
+  const candidateLocalVec = generateTextEmbedding(buildCandidateEmbeddingText(candidate));
   const jobLocalVec = generateTextEmbedding(
     `${job.title}\nRequired Skills: ${job.requiredSkills.join(', ')}\n${job.description}`
   );
@@ -537,11 +715,10 @@ export function evaluateCandidateForJob(
     ? calculateCosineSimilarity(candidate.embedding!, job.embedding!)
     : calculateCosineSimilarity(candidateLocalVec, jobLocalVec);
 
-  // Only accept Pinecone cosine when consistent with the active vector space
-  // (prevents OpenRouter vs local-hash mismatches from collapsing scores to ~0.1–0.2)
   const validPinecone =
     typeof pineconeCosine === 'number' &&
     pineconeCosine > 0.08 &&
+    jobKind === 'openai-dense' &&
     !(pineconeCosine < 0.18 && localCosine > 0.35) &&
     !(sameStoredSpace && Math.abs(pineconeCosine - localCosine) > 0.25);
 
@@ -549,7 +726,7 @@ export function evaluateCandidateForJob(
   const clampedCosine = Math.max(0, Math.min(1, rawCosine));
   const cosineMatchPercent = Math.round(clampedCosine * 100);
 
-  // Semantic skill evaluation (respect cached AI evaluation if it matches the current job's requiredSkills)
+  // Semantic skill evaluation across skills list, work history, and projects + technologies
   const semanticEval = evaluateSkillsSemantically(job.requiredSkills, candidate);
 
   const cachedCoversCurrentJob =
@@ -566,32 +743,42 @@ export function evaluateCandidateForJob(
     Array.isArray(cachedScore!.skillMatchDetails) &&
     cachedScore!.skillMatchDetails.length > 0;
 
-  const matchedSkills = cachedCoversCurrentJob ? cachedScore!.matchedSkills : semanticEval.matchedSkills;
-  const missingSkills = cachedCoversCurrentJob ? cachedScore!.missingSkills : semanticEval.missingSkills;
+  // Merge local project evidence into cached skill evaluations so projects & tech stack are always credited
+  const matchedSkills = cachedCoversCurrentJob
+    ? Array.from(new Set([...cachedScore!.matchedSkills, ...semanticEval.matchedSkills]))
+    : semanticEval.matchedSkills;
+  const missingSkills = job.requiredSkills.filter((s) => !matchedSkills.includes(s));
+
   const skillMatchDetails: SkillMatchDetail[] = hasDetailedCache
-    ? cachedScore!.skillMatchDetails!
+    ? job.requiredSkills.map((req) => {
+        const localDetail = semanticEval.details.find((d) => d.requiredSkill === req);
+        const cachedDetail = cachedScore!.skillMatchDetails!.find((d) => d.requiredSkill === req);
+        if (localDetail?.matched && /project/i.test(localDetail.evidence)) return localDetail;
+        if (cachedDetail?.matched) return cachedDetail;
+        return localDetail || cachedDetail || { requiredSkill: req, matched: false, matchType: 'missing', evidence: '' };
+      })
     : cachedCoversCurrentJob
     ? job.requiredSkills.map((req) => {
         const localDetail = semanticEval.details.find((d) => d.requiredSkill === req);
         const isMatched = matchedSkills.includes(req);
-        if (localDetail && localDetail.matched === isMatched) return localDetail;
+        if (localDetail && localDetail.matched) return localDetail;
         return {
           requiredSkill: req,
           matched: isMatched,
           matchType: isMatched ? 'semantic' : 'missing',
           evidence: isMatched
             ? 'Verified by prior AI semantic assessment'
-            : 'Not evidenced in prior AI semantic assessment'
+            : 'Not evidenced in skills or projects'
         };
       })
     : semanticEval.details;
 
-  // Compute technical skill score from weighted skill match details + semantic vector grounding
+  // Compute technical skill score from weighted skill & project mastery + semantic similarity
   const detailWeightSum = skillMatchDetails.reduce((acc, d) => {
     if (!d.matched) return acc;
     if (d.matchType === 'exact') return acc + 1.0;
-    if (d.matchType === 'semantic') return acc + 0.92;
-    return acc + 0.72;
+    if (d.matchType === 'semantic') return acc + 0.94;
+    return acc + 0.76;
   }, 0);
 
   const checklistSkillScore =
@@ -599,21 +786,20 @@ export function evaluateCandidateForJob(
       ? Math.round((detailWeightSum / job.requiredSkills.length) * 100)
       : cosineMatchPercent;
 
-  // Blend checklist mastery (80%) with overall JD-to-resume semantic similarity (20%)
+  // Normalize dense cosine (~0.45–0.85 for strong matches) smoothly alongside local cosine
+  const semanticSignal =
+    sameStoredSpace && candKind === 'openai-dense'
+      ? Math.min(100, Math.round(clampedCosine * 115))
+      : cosineMatchPercent;
+
   const technicalSkillScore = Math.min(
     100,
-    Math.round(checklistSkillScore * 0.8 + cosineMatchPercent * 0.2)
+    Math.round(checklistSkillScore * 0.8 + semanticSignal * 0.2)
   );
 
-  const expRatio = candidate.yearsExperience / Math.max(1, job.minExperienceYears || 1);
-  const experienceScore =
-    job.minExperienceYears === 0
-      ? matchedSkills.length > 0
-        ? 95
-        : 65
-      : Math.min(100, Math.round(expRatio * 90));
+  const experienceScore = evaluateProjectExperienceAlignment(candidate, job, skillMatchDetails);
   const educationScore = evaluateEducationRelevance(candidate);
-  const softSkillScore = evaluateSoftSkillEvidence(candidate, cosineMatchPercent);
+  const softSkillScore = evaluateSoftSkillEvidence(candidate, semanticSignal);
 
   const weights = job.weights || {
     technicalSkills: 40,
@@ -629,7 +815,6 @@ export function evaluateCandidateForJob(
       educationScore * (weights.education / 100)
   );
 
-  // Guardrail: off-domain resumes with 0 matched skills cannot get an inflated mid-tier score
   if (matchedSkills.length === 0 && job.requiredSkills.length > 0) {
     overallMatchScore = Math.min(overallMatchScore, Math.max(12, Math.round(cosineMatchPercent * 0.6)));
   }
@@ -640,7 +825,7 @@ export function evaluateCandidateForJob(
     overallMatchScore >= 80 ? 'strong' : overallMatchScore >= 60 ? 'moderate' : 'limited'
   } alignment (${overallMatchScore}% overall fit). `;
   if (matchedSkills.length > 0) {
-    rationale += `Semantic & skill matches (${matchedSkills.length}/${job.requiredSkills.length}): ${matchedSkills
+    rationale += `Semantic & project-verified matches (${matchedSkills.length}/${job.requiredSkills.length}): ${matchedSkills
       .slice(0, 5)
       .join(', ')}. `;
   } else {
@@ -664,7 +849,7 @@ export function evaluateCandidateForJob(
 
   const vectorSource: CandidateScore['vectorSource'] = validPinecone
     ? 'pinecone'
-    : sameStoredSpace && candDense
+    : sameStoredSpace && candKind === 'openai-dense'
     ? 'openrouter-embedding'
     : 'local-semantic';
 

@@ -330,35 +330,57 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
             </div>
           )}
 
-          {/* Work Experience */}
+          {/* Work Experience & Projects */}
           <div className="space-y-2.5">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
               Work Experience &amp; Projects
             </h4>
             {candidate.workHistory.length > 0 ? (
               <div className="space-y-2.5">
-                {candidate.workHistory.map((work, idx) => (
-                  <div key={idx} className="bg-surface-secondary border border-line p-4 rounded-lg space-y-1.5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-                      <span className="font-semibold flex items-center gap-1.5 text-ink-primary">
-                        <Building2 className="w-3.5 h-3.5 text-accent-teal" />
-                        <span>{work.role}</span>
-                        {work.company && (
-                          <span className="font-normal text-ink-secondary">at {work.company}</span>
-                        )}
-                      </span>
-                      <span className="text-xs tabular-nums text-ink-secondary">{work.duration}</span>
+                {candidate.workHistory.map((work, idx) => {
+                  const isProject =
+                    work.entryType === 'project' || /project/i.test(work.company || '');
+                  return (
+                    <div key={idx} className="bg-surface-secondary border border-line p-4 rounded-lg space-y-2">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                        <span className="font-semibold flex flex-wrap items-center gap-1.5 text-ink-primary">
+                          <Building2 className="w-3.5 h-3.5 text-accent-teal shrink-0" />
+                          <span>{work.role}</span>
+                          {isProject ? (
+                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-[#5B8EC2]/45 bg-[#336CA3]/25 text-[#C6DEF4]">
+                              Project
+                            </span>
+                          ) : work.company ? (
+                            <span className="font-normal text-ink-secondary">at {work.company}</span>
+                          ) : null}
+                        </span>
+                        <span className="text-xs tabular-nums text-ink-secondary">{work.duration}</span>
+                      </div>
+
+                      {Array.isArray(work.technologies) && work.technologies.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {work.technologies.map((tech, tIdx) => (
+                            <span
+                              key={tIdx}
+                              className="text-[11px] font-medium px-2 py-0.5 rounded border border-line bg-surface-nav text-accent-amber"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      <ul className="pl-5 list-disc space-y-1 text-xs leading-relaxed text-ink-secondary">
+                        {work.highlights.map((h, hIdx) => (
+                          <li key={hIdx}>{h}</li>
+                        ))}
+                      </ul>
                     </div>
-                    <ul className="pl-5 list-disc space-y-1 text-xs leading-relaxed text-ink-secondary">
-                      {work.highlights.map((h, hIdx) => (
-                        <li key={hIdx}>{h}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
-              <p className="text-xs text-ink-secondary">No work history entries extracted.</p>
+              <p className="text-xs text-ink-secondary">No work history or project entries extracted.</p>
             )}
           </div>
 

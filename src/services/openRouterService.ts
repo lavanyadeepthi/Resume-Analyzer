@@ -199,28 +199,37 @@ export async function analyzeResumeWithOpenRouter(
         apiKey,
         settings.openRouterModel || DEFAULT_OPENROUTER_MODEL,
         `You are a senior technical recruiter performing SEMANTIC candidate evaluation.
-Understand the MEANING behind skills rather than naive keyword matching (for example: Tailwind CSS / SCSS / Bootstrap demonstrate CSS3 & Responsive Web Design; TypeScript demonstrates JavaScript (ES6+); Axios/Fetch/Express demonstrate REST API integration; GitHub/Git demonstrate Git and GitHub; React/JSX demonstrates HTML5).
-Evaluate EVERY required skill against the candidate's listed skills, projects, and work history.
+Understand the MEANING behind skills rather than naive keyword matching (for example: Tailwind CSS / SCSS / Bootstrap demonstrate CSS3 & Responsive Web Design; TypeScript demonstrates JavaScript (ES6+); Axios/Fetch/Express demonstrate REST API integration; GitHub/Git demonstrate Git and GitHub; React/JSX demonstrate HTML5).
+Check BOTH listed skills AND every Project + Technologies Used in Projects + Work History. A technology applied in a real project counts as strong practical evidence even if omitted from the top Skills summary.
+Evaluate EVERY required skill against the candidate's listed skills, projects, technologies used, and work history.
 Respond ONLY with valid JSON matching:
 {
-  "rationale": "2-3 sentence grounded evaluation citing actual resume projects/experience",
-  "questions": ["3 specific technical interview questions tailored to this candidate's resume"],
+  "rationale": "2-3 sentence grounded evaluation citing actual resume projects, project technologies, and experience",
+  "questions": ["3 specific technical interview questions tailored to this candidate's projects and stack"],
   "skillEvaluations": [
     {
       "requiredSkill": "exact string from requiredSkills",
       "matched": true | false,
       "matchType": "exact" | "semantic" | "transferable" | "missing",
-      "evidence": "short concrete evidence from the candidate's resume or why missing"
+      "evidence": "short concrete evidence citing the project/tech or work experience, or why missing"
     }
   ]
 }`,
         `Candidate: ${candidate.fullName}
 Experience: ${candidate.yearsExperience} years
 Listed Skills: ${candidate.skills.join(', ')}
-Work History: ${candidate.workHistory.map((w) => `${w.role} at ${w.company} (${w.duration}): ${w.highlights.join('; ')}`).join(' | ')}
+Work History & Projects: ${candidate.workHistory
+          .map((w) => {
+            const techLabel =
+              Array.isArray(w.technologies) && w.technologies.length > 0
+                ? ` [Technologies: ${w.technologies.join(', ')}]`
+                : '';
+            return `${w.role} (${w.company}, ${w.duration})${techLabel}: ${w.highlights.join('; ')}`;
+          })
+          .join(' | ')}
 Education: ${candidate.education.map((e) => `${e.degree} at ${e.institution} (${e.year})`).join(' | ')}
 Full Resume Text:
-${(candidate.rawText || '').slice(0, 4000)}
+${(candidate.rawText || '').slice(0, 4500)}
 
 Target Job Title: ${job.title}
 Min Experience: ${job.minExperienceYears} years
@@ -366,6 +375,90 @@ function estimateYearsFromResume(rawText: string): number {
   return 0;
 }
 
+function extractProjectsFromRawText(rawText: string): WorkExperienceItem[] {
+  const projMatch = rawText.match(
+    /(?:^|\n)\s*(?:ACADEMIC\s+PROJECTS|PERSONAL\s+PROJECTS|KEY\s+PROJECTS|PROJECTS)\s*:?\s*\n([\s\S]{1,3500}?)(?=\n\s*(?:EDUCATION|CERTIFICATIONS|ACHIEVEMENTS|AWARDS|PUBLICATIONS|EXTRACURRICULAR|DECLARATION|LANGUAGES|HOBBIES|INTERESTS|REFERENCES)\b|$)/i
+  );
+  if (!projMatch?.[1]) return [];
+
+  const blockLines = projMatch[1]
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const projects: WorkExperienceItem[] = [];
+  let currentTitle = '';
+  let currentBullets: string[] = [];
+  let currentTechs = new Set<string>();
+
+  const flushProject = () => {
+    if (!currentTitle && currentBullets.length === 0) return;
+    const combinedText = `${currentTitle} ${currentBullets.join(' ')}`.toLowerCase();
+    for (const known of KNOWN_SKILLS) {
+      if (termAppearsInText(combinedText, known)) {
+        currentTechs.add(known);
+      }
+    }
+    const techList = Array.from(currentTechs);
+    projects.push({
+      company: 'Project',
+      role: currentTitle || 'Technical Project',
+      duration: 'Project Build',
+      entryType: 'project',
+      technologies: techList,
+      highlights:
+        currentBullets.length > 0
+          ? currentBullets.slice(0, 5)
+          : [`Implemented ${currentTitle}${techList.length > 0 ? ` using ${techList.join(', ')}` : ''}.`]
+    });
+    currentTitle = '';
+    currentBullets = [];
+    currentTechs = new Set<string>();
+  };
+
+  for (const line of blockLines) {
+    const techLineMatch = line.match(
+      /^(?:[-•*]\s*)?(?:tech\s*stack|technologies(?:\s+used)?|tools(?:\s+used)?|built\s+with|stack)\s*:\s*(.+)$/i
+    );
+    if (techLineMatch?.[1]) {
+      techLineMatch[1]
+        .split(/[,|/;]+/)
+        .map((t) => t.replace(/[.;]+$/, '').trim())
+        .filter((t) => t.length >= 2 && t.length <= 36)
+        .forEach((t) => currentTechs.add(t));
+      continue;
+    }
+
+    const isBullet = /^[-•*]\s+/.test(line);
+    const looksLikeProjectHeader =
+      !isBullet &&
+      line.length >= 3 &&
+      line.length <= 95 &&
+      !/[.!?]$/.test(line);
+
+    if (looksLikeProjectHeader && (currentTitle || currentBullets.length > 0)) {
+      flushProject();
+    }
+
+    if (!currentTitle && looksLikeProjectHeader) {
+      const pipeSplit = line.split(/\s*\|\s*/);
+      currentTitle = pipeSplit[0].trim();
+      if (pipeSplit[1]) {
+        pipeSplit[1]
+          .split(/[,/]+/)
+          .map((t) => t.trim())
+          .filter((t) => t.length >= 2 && t.length <= 30)
+          .forEach((t) => currentTechs.add(t));
+      }
+    } else {
+      currentBullets.push(line.replace(/^[-•*]\s*/, ''));
+    }
+  }
+  flushProject();
+
+  return projects.slice(0, 6);
+}
+
 /**
  * Deterministic local resume extractor that ONLY extracts facts present in rawText (never invents fake jobs/phones).
  */
@@ -382,10 +475,12 @@ export function parseResumeTextLocally(rawText: string, overrideName?: string): 
 
   const lower = rawText.toLowerCase();
   const matchedKnown = KNOWN_SKILLS.filter((skill) => termAppearsInText(lower, skill));
+  const extractedProjects = extractProjectsFromRawText(rawText);
+  const projectTechs = extractedProjects.flatMap((p) => p.technologies || []);
 
   // Also capture comma/pipe-separated items explicitly listed under a Skills section
   const skillsSectionMatch = rawText.match(
-    /(?:^|\n)\s*(?:TECHNICAL\s+SKILLS|CORE\s+SKILLS|SKILLS|TECHNOLOGIES|TECH\s+STACK|COMPETENCIES)\s*:?\s*\n?([\s\S]{1,600}?)(?=\n\s*(?:EXPERIENCE|WORK\s+EXPERIENCE|EMPLOYMENT|PROJECTS|EDUCATION|INTERNSHIP|CERTIFICATIONS|ACHIEVEMENTS|SUMMARY)\b|$)/i
+    /(?:^|\n)\s*(?:TECHNICAL\s+SKILLS|CORE\s+SKILLS|SKILLS|TECHNOLOGIES|TECH\s+STACK|COMPETENCIES)\s*:?\s*\n?([\s\S]{1,600}?)(?=\n\s*(?:EXPERIENCE|WORK\s+EXPERIENCE|EMPLOYMENT|PROJECTS|ACADEMIC\s+PROJECTS|PERSONAL\s+PROJECTS|EDUCATION|INTERNSHIP|CERTIFICATIONS|ACHIEVEMENTS|SUMMARY)\b|$)/i
   );
   const sectionSkills: string[] = [];
   if (skillsSectionMatch?.[1]) {
@@ -399,7 +494,7 @@ export function parseResumeTextLocally(rawText: string, overrideName?: string): 
 
   const seenSkillKeys = new Set<string>();
   const extractedSkills: string[] = [];
-  for (const s of [...matchedKnown, ...sectionSkills]) {
+  for (const s of [...matchedKnown, ...sectionSkills, ...projectTechs]) {
     const key = s.toLowerCase();
     if (!seenSkillKeys.has(key)) {
       seenSkillKeys.add(key);
@@ -413,7 +508,7 @@ export function parseResumeTextLocally(rawText: string, overrideName?: string): 
       l.length <= 50 &&
       !l.includes('@') &&
       !l.includes('http') &&
-      !/^(resume|curriculum vitae|summary|objective|education|skills|experience)/i.test(l)
+      !/^(resume|curriculum vitae|summary|objective|education|skills|experience|projects)/i.test(l)
   );
 
   const fullName = (overrideName?.trim() || firstLineName || 'Candidate').split('|')[0].trim();
@@ -434,18 +529,22 @@ export function parseResumeTextLocally(rawText: string, overrideName?: string): 
         ]
       : [];
 
-  // Extract work/project highlights from resume lines without inventing fake companies
+  // Prefer structured projects if found; add general bullets only if no projects or formal experience found
   const bulletLines = lines
     .filter((l) => l.startsWith('-') || l.startsWith('•') || l.length > 40)
     .slice(0, 4);
 
   const workHistory: WorkExperienceItem[] =
-    bulletLines.length > 0
+    extractedProjects.length > 0
+      ? extractedProjects
+      : bulletLines.length > 0
       ? [
           {
             company: 'From Uploaded Resume',
             role: lines.find((l) => /(engineer|developer|intern|analyst|designer|architect)/i.test(l)) || 'Applicant Profile',
             duration: yearsExperience > 0 ? `${yearsExperience} yrs` : 'Listed in resume',
+            entryType: 'work',
+            technologies: extractedSkills.slice(0, 8),
             highlights: bulletLines.map((b) => b.replace(/^[-•*]\s*/, ''))
           }
         ]
@@ -487,6 +586,9 @@ export async function parseResumeTextWithOpenRouter(
       `You are an accurate resume parser. Extract ONLY facts explicitly stated in the resume text. NEVER invent fake phone numbers, fake emails, fake companies, or fake years of experience.
 If a field is missing, use empty string "" or 0 or [].
 Count total professional/internship experience in years accurately (e.g. 0 for students with only academic projects, 0.5 for a 6-month internship).
+IMPORTANT: Include BOTH formal employment/internships AND personal/academic Projects in "workHistory".
+For projects, set "company": "Project", "role": "<Project Title>", "duration": "Project Build", "entryType": "project", and "technologies": [<technologies used in that project>].
+Include all technologies used across skills and projects inside the top-level "skills" array too.
 Respond ONLY with valid JSON:
 {
   "fullName": string,
@@ -497,13 +599,49 @@ Respond ONLY with valid JSON:
   "yearsExperience": number,
   "skills": string[],
   "education": [{"institution": string, "degree": string, "year": string}],
-  "workHistory": [{"company": string, "role": string, "duration": string, "highlights": string[]}]
+  "workHistory": [{"company": string, "role": string, "duration": string, "entryType": "work" | "project", "technologies": string[], "highlights": string[]}]
 }`,
       `Candidate Name Override: ${overrideName?.trim() || 'None (extract from resume)'}\n\nResume Text:\n${rawText.slice(0, 8000)}`
     );
 
     const parsed = extractJsonObject<Partial<ParsedResumeFields>>(content);
     if (!parsed) return local;
+
+    const llmWorkHistory: WorkExperienceItem[] = Array.isArray(parsed.workHistory)
+      ? parsed.workHistory.map((item) => ({
+          company: item.company || 'From Uploaded Resume',
+          role: item.role || 'Role / Project',
+          duration: item.duration || 'Listed in resume',
+          entryType: item.entryType === 'project' || /project/i.test(item.company || '') ? 'project' : 'work',
+          technologies: Array.isArray(item.technologies)
+            ? item.technologies.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+            : [],
+          highlights: Array.isArray(item.highlights)
+            ? item.highlights.filter((h): h is string => typeof h === 'string' && h.trim().length > 0)
+            : []
+        }))
+      : local.workHistory;
+
+    const hasProjectInLlm = llmWorkHistory.some((w) => w.entryType === 'project');
+    const localProjects = local.workHistory.filter((w) => w.entryType === 'project');
+    const mergedWorkHistory =
+      !hasProjectInLlm && localProjects.length > 0
+        ? [...llmWorkHistory, ...localProjects]
+        : llmWorkHistory.length > 0
+        ? llmWorkHistory
+        : local.workHistory;
+
+    const rawSkillCandidates = [
+      ...(Array.isArray(parsed.skills)
+        ? parsed.skills.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+        : local.skills),
+      ...mergedWorkHistory.flatMap((w) => w.technologies || [])
+    ];
+    const dedupMap = new Map<string, string>();
+    rawSkillCandidates.forEach((s) => {
+      const k = s.trim().toLowerCase();
+      if (k && !dedupMap.has(k)) dedupMap.set(k, s.trim());
+    });
 
     return {
       fullName:
@@ -520,12 +658,9 @@ Respond ONLY with valid JSON:
         typeof parsed.yearsExperience === 'number' && !Number.isNaN(parsed.yearsExperience)
           ? Math.max(0, parsed.yearsExperience)
           : local.yearsExperience,
-      skills:
-        Array.isArray(parsed.skills) && parsed.skills.length > 0
-          ? parsed.skills.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
-          : local.skills,
+      skills: Array.from(dedupMap.values()),
       education: Array.isArray(parsed.education) ? parsed.education : local.education,
-      workHistory: Array.isArray(parsed.workHistory) ? parsed.workHistory : local.workHistory
+      workHistory: mergedWorkHistory
     };
   } catch {
     return local;

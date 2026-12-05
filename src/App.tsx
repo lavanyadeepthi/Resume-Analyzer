@@ -8,6 +8,7 @@ import { CandidateLeaderboard } from './components/CandidateLeaderboard';
 import { CandidateDetailModal } from './components/CandidateDetailModal';
 import { VectorVisualizerModal } from './components/VectorVisualizerModal';
 import { ApiSettingsModal } from './components/ApiSettingsModal';
+import { PipelineGuide } from './components/PipelineGuide';
 
 import { INITIAL_JOBS } from './data/mockJobs';
 import { INITIAL_CANDIDATES } from './data/mockCandidates';
@@ -25,7 +26,12 @@ import {
   DEFAULT_API_SETTINGS,
   generateSemanticEmbedding
 } from './services/openRouterService';
-import { evaluateCandidateForJob, calculateCosineSimilarity, isDenseNeuralEmbedding } from './services/vectorEngine';
+import {
+  evaluateCandidateForJob,
+  calculateCosineSimilarity,
+  isDenseNeuralEmbedding,
+  detectEmbeddingKind
+} from './services/vectorEngine';
 import { upsertCandidateToPinecone, queryPineconeForJob } from './services/pineconeService';
 import * as supabaseApi from './services/supabaseApi';
 
@@ -82,14 +88,16 @@ export const App: React.FC = () => {
       });
       setBackendStatus(supabaseApi.getBackendStatus());
 
-      // Generate 1536-dim embedding for active job if missing or upgrade local vector when live OpenRouter key is enabled
+      // Generate 1536-dim embedding for active job if missing, or heal legacy Math.sin/local hash
+      // vectors when live OpenRouter embeddings are enabled
       let jobVec = selectedJob.embedding;
-      const shouldUpgradeToDense =
+      const jobKind = detectEmbeddingKind(jobVec);
+      const shouldGenerateDense =
         apiSettings.useLiveApi &&
         Boolean(apiSettings.openRouterApiKey.trim()) &&
-        !isDenseNeuralEmbedding(jobVec);
+        jobKind !== 'openai-dense';
 
-      if (!jobVec || jobVec.length !== 1536 || shouldUpgradeToDense) {
+      if (!jobVec || jobVec.length !== 1536 || jobKind === 'legacy-hash' || shouldGenerateDense) {
         jobVec = await generateSemanticEmbedding(
           `${selectedJob.title}\nRequired Skills: ${selectedJob.requiredSkills.join(', ')}\n${selectedJob.description}`,
           apiSettings
@@ -99,6 +107,9 @@ export const App: React.FC = () => {
           prev.map((j) => (j.id === selectedJob.id ? { ...j, embedding: jobVec } : j))
         );
         setSelectedJob((prev) => (prev.id === selectedJob.id ? { ...prev, embedding: jobVec } : prev));
+        if (jobVec.length === 1536) {
+          void supabaseApi.updateJobEmbedding(selectedJob.id, jobVec);
+        }
       }
 
       // Query Pinecone if configured
@@ -360,6 +371,8 @@ export const App: React.FC = () => {
               onOpenVectorVisualizer={(cand) => setVectorModalCand(cand)}
               onDeleteCandidate={handleDeleteCandidate}
             />
+
+            <PipelineGuide selectedJob={selectedJob} />
           </>
         )}
 
@@ -468,6 +481,8 @@ export const App: React.FC = () => {
                 Inspect Top Candidate Matrix
               </button>
             </div>
+
+            <PipelineGuide selectedJob={selectedJob} defaultOpen={true} />
 
             <CandidateLeaderboard
               candidates={candidates}

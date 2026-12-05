@@ -51,8 +51,11 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
     fileName: string
   ): Promise<Candidate> => {
     const parsed = await parseResumeTextWithOpenRouter(text, overrideName, apiSettings);
+    const projectSummary = parsed.workHistory
+      .map((w) => `${w.role} (${(w.technologies || []).join(', ')}): ${w.highlights.join(' ')}`)
+      .join('\n');
     const embedding = await generateSemanticEmbedding(
-      `${text}\nSkills: ${parsed.skills.join(', ')}`,
+      `${parsed.fullName}\nSkills: ${parsed.skills.join(', ')}\nProjects & Experience:\n${projectSummary}\n${text}`,
       apiSettings
     );
 

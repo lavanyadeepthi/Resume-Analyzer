@@ -6,31 +6,56 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
+const CONCEPT_CLUSTERS: string[][] = [
+  ['react', 'react.js', 'reactjs', 'jsx', 'tsx', 'next.js', 'nextjs', 'redux', 'zustand'],
+  ['typescript', 'ts', 'tsx', 'type safety'],
+  ['javascript', 'js', 'es6', 'es6+', 'ecmascript'],
+  ['html', 'html5', 'semantic html'],
+  ['css', 'css3', 'scss', 'sass', 'tailwind', 'bootstrap'],
+  ['responsive design', 'responsive web design', 'mobile-first'],
+  ['git', 'github', 'gitlab', 'version control'],
+  ['rest api', 'restful', 'api integration', 'axios', 'fetch'],
+  ['node.js', 'nodejs', 'express', 'nestjs'],
+  ['python', 'fastapi', 'django', 'flask'],
+  ['postgresql', 'postgres', 'sql', 'mysql', 'supabase'],
+  ['mongodb', 'nosql', 'redis', 'firebase'],
+  ['pinecone', 'pgvector', 'vector search', 'embeddings', 'rag'],
+  ['openrouter', 'openai', 'llm', 'langchain', 'ai'],
+  ['docker', 'kubernetes', 'aws', 'vercel', 'ci/cd']
+];
+
+function stableHash(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 function generateTextEmbedding(text: string, dimensions = 1536): number[] {
   const normalizedText = text.toLowerCase();
   const vector: number[] = new Array(dimensions).fill(0);
 
-  const keywords = [
-    'react', 'typescript', 'node.js', 'pinecone', 'openrouter', 'postgresql', 'mongodb',
-    'python', 'fastapi', 'docker', 'graphql', 'aws', 'tailwind', 'next.js', 'git', 'rag', 'llm',
-    'langchain', 'vector', 'rest', 'sql', 'pytorch', 'jest', 'figma', 'web vitals'
-  ];
+  const tokens = normalizedText
+    .replace(/[^a-z0-9+#.\s-]/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length >= 2);
 
-  for (let i = 0; i < dimensions; i++) {
-    let charCode = 0;
-    const step = Math.max(1, Math.floor(normalizedText.length / 50));
-    for (let c = 0; c < normalizedText.length; c += step) {
-      charCode += normalizedText.charCodeAt(c);
-    }
-    const seed = (i + 1) * (charCode || 1);
-    vector[i] = Math.sin(seed) * 0.1;
+  for (const token of tokens) {
+    const h = stableHash(token);
+    vector[h % dimensions] += 0.25;
+    vector[(h * 31) % dimensions] += 0.15;
   }
 
-  keywords.forEach((keyword, idx) => {
-    if (normalizedText.includes(keyword)) {
-      const dimIndex = (idx * 61) % dimensions;
-      vector[dimIndex] += 0.85;
-      vector[(dimIndex + 1) % dimensions] += 0.65;
+  CONCEPT_CLUSTERS.forEach((terms, cIdx) => {
+    const hits = terms.filter((t) => normalizedText.includes(t)).length;
+    if (hits > 0) {
+      const weight = Math.min(2.4, 1.1 + hits * 0.35);
+      const baseDim = (cIdx * 73) % dimensions;
+      for (let offset = 0; offset < 8; offset++) {
+        vector[(baseDim + offset) % dimensions] += weight * (1 - offset * 0.08);
+      }
     }
   });
 
@@ -39,6 +64,8 @@ function generateTextEmbedding(text: string, dimensions = 1536): number[] {
     for (let i = 0; i < dimensions; i++) {
       vector[i] = vector[i] / norm;
     }
+  } else {
+    vector[0] = 1;
   }
 
   return vector;
