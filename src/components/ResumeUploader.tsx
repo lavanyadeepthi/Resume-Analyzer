@@ -174,7 +174,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
   };
 
   return (
-    <div className="bg-surface-card border border-line rounded-lg p-6 shadow-sm h-full flex flex-col justify-between transition-colors">
+    <div className="bg-surface-card border border-line rounded-lg p-4 sm:p-6 shadow-sm h-full flex flex-col justify-between transition-colors">
       <div>
         {/* Card Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
@@ -184,44 +184,44 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
           </div>
 
           {/* Segmented Mode Switch */}
-          <div className="inline-flex items-center p-1 rounded-md border border-line bg-surface-secondary self-start sm:self-auto">
+          <div className="grid grid-cols-3 sm:inline-flex items-center p-1 rounded-md border border-line bg-surface-secondary w-full sm:w-auto">
             <button
               type="button"
               onClick={() => switchTab('file')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors ${
+              className={`flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded transition-colors ${
                 activeTab === 'file'
                   ? 'bg-accent-teal text-white'
                   : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
-              <Upload className="w-3.5 h-3.5" />
-              <span>Upload PDF</span>
+              <Upload className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Upload PDF</span>
             </button>
 
             <button
               type="button"
               onClick={() => switchTab('gdrive')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors ${
+              className={`flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded transition-colors ${
                 activeTab === 'gdrive'
                   ? 'bg-accent-teal text-white'
                   : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
-              <Link2 className="w-3.5 h-3.5" />
-              <span>Google Drive</span>
+              <Link2 className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Google Drive</span>
             </button>
 
             <button
               type="button"
               onClick={() => switchTab('direct')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors ${
+              className={`flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 text-[11px] sm:text-xs font-medium rounded transition-colors ${
                 activeTab === 'direct'
                   ? 'bg-accent-teal text-white'
                   : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Paste Text</span>
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Paste Text</span>
             </button>
           </div>
         </div>

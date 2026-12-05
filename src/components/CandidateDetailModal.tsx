@@ -167,11 +167,11 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F172A]/70 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-xl relative flex flex-col">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/70 flex items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+      <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-3xl max-h-[94vh] sm:max-h-[90vh] overflow-y-auto shadow-xl relative flex flex-col">
         {/* Modal Header */}
-        <div className="sticky top-0 bg-surface-nav border-b border-line px-6 py-4 flex items-start sm:items-center justify-between gap-4 z-10 text-ink-primary">
-          <div>
+        <div className="sticky top-0 bg-surface-nav border-b border-line px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 z-10 text-ink-primary">
+          <div className="min-w-0 pr-8 sm:pr-0">
             <span className="text-xs font-medium block text-ink-secondary">
               {isOwnResume ? 'Candidate Evaluation' : 'Peer Resume Benchmark'} · {job.title}
             </span>
@@ -207,13 +207,13 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center flex-wrap gap-2 shrink-0">
             {isOwnResume && (
               <>
                 <button
                   type="button"
                   onClick={handleExportJSON}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-line bg-surface-secondary hover:bg-surface-card text-ink-primary transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium border border-line bg-surface-secondary hover:bg-surface-card text-ink-primary transition-colors"
                 >
                   <Download className="w-3.5 h-3.5 text-ink-secondary" />
                   <span>Export</span>
@@ -223,7 +223,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                     type="button"
                     onClick={handleDeleteOwnResume}
                     disabled={isDeleting}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-accent-danger/45 bg-accent-danger/10 hover:bg-accent-danger/20 text-accent-danger transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium border border-accent-danger/45 bg-accent-danger/10 hover:bg-accent-danger/20 text-accent-danger transition-colors disabled:opacity-50"
                     title="Delete your resume from the database after viewing your score"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -235,7 +235,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-md border border-line bg-surface-secondary hover:bg-surface-card text-ink-secondary hover:text-ink-primary transition-colors"
+              className="absolute top-3.5 right-3.5 sm:static p-1.5 rounded-md border border-line bg-surface-secondary hover:bg-surface-card text-ink-secondary hover:text-ink-primary transition-colors"
               aria-label="Close modal"
             >
               <X className="w-4 h-4" />
@@ -244,7 +244,7 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 space-y-5 text-sm">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 text-sm">
           {!isOwnResume ? (
             <div className="bg-surface-nav/80 border border-line rounded-lg px-4 py-3 space-y-2.5 text-xs text-ink-secondary">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">

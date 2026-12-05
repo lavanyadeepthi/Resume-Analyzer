@@ -357,7 +357,7 @@ export const App: React.FC = () => {
       />
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-6">
         {/* Top Metric Summary */}
         <StatsOverview
           selectedJob={selectedJob}
@@ -369,7 +369,7 @@ export const App: React.FC = () => {
         {/* Tab 1: Pipeline View */}
         {activeTab === 'dashboard' && (
           <>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
               <div className="lg:col-span-6 flex">
                 <div className="w-full">
                   <JobSelector
@@ -421,7 +421,7 @@ export const App: React.FC = () => {
               onCreateJob={handleCreateJob}
             />
 
-            <div className="p-6 rounded-lg border border-line bg-surface-card shadow-sm">
+            <div className="p-4 sm:p-6 rounded-lg border border-line bg-surface-card shadow-sm">
               <div className="mb-4">
                 <h3 className="text-base font-semibold text-ink-primary">All Open Roles</h3>
                 <p className="text-xs mt-0.5 text-ink-secondary">
@@ -498,7 +498,7 @@ export const App: React.FC = () => {
         {/* Tab 3: Similarity Matrix Inspection */}
         {activeTab === 'vectors' && (
           <div className="space-y-4">
-            <div className="p-5 rounded-lg border border-line bg-surface-card shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-4 sm:p-5 rounded-lg border border-line bg-surface-card shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-ink-primary">Semantic Vector Matrix</h3>
                 <p className="text-xs mt-0.5 text-ink-secondary">
@@ -532,7 +532,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-line bg-surface-nav py-4 px-6 text-xs text-ink-secondary">
+      <footer className="border-t border-line bg-surface-nav py-4 px-4 sm:px-6 text-xs text-ink-secondary text-center sm:text-left">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <p>TalentFit · Resume Parsing &amp; Semantic Candidate Scoring</p>
           <p className="flex items-center gap-2">

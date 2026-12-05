@@ -91,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Mobile Nav */}
-      <div className="flex md:hidden border-t border-line bg-surface-main px-4 py-1.5 gap-1 overflow-x-auto">
+      <div className="grid grid-cols-3 md:hidden border-t border-line bg-surface-main px-2 py-1.5 gap-1">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -99,14 +99,14 @@ export const Header: React.FC<HeaderProps> = ({
               key={tab.id}
               type="button"
               onClick={() => onSelectTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors ${
                 isActive
                   ? 'bg-accent-teal text-white'
                   : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
               {tab.icon}
-              <span>{tab.label}</span>
+              <span className="truncate">{tab.label}</span>
             </button>
           );
         })}

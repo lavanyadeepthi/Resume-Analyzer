@@ -45,7 +45,7 @@ export const PipelineGuide: React.FC<PipelineGuideProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-6 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-surface-secondary/50 transition-colors"
+        className="w-full px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-4 text-left hover:bg-surface-secondary/50 transition-colors"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <Info className="w-4 h-4 text-accent-amber shrink-0" />
@@ -65,12 +65,12 @@ export const PipelineGuide: React.FC<PipelineGuideProps> = ({
       </button>
 
       {isOpen && (
-        <div className="px-6 pb-5 pt-2 border-t border-line space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="px-4 sm:px-6 pb-4 sm:pb-5 pt-2 border-t border-line space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
             {steps.map((item) => (
               <div
                 key={item.step}
-                className="bg-surface-secondary border border-line rounded-lg p-4 space-y-2"
+                className="bg-surface-secondary border border-line rounded-lg p-3 sm:p-4 space-y-1.5 sm:space-y-2"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-surface-nav border border-line text-accent-amber">

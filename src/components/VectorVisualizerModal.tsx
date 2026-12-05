@@ -41,10 +41,10 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
   const jobSample = jobVec.slice(0, sampleDimensions);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F172A]/70 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-3xl overflow-hidden shadow-xl relative">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/70 flex items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+      <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-3xl max-h-[94vh] sm:max-h-[90vh] overflow-y-auto shadow-xl relative flex flex-col">
         {/* Header */}
-        <div className="bg-surface-nav border-b border-line px-6 py-4 flex items-center justify-between gap-4 text-ink-primary">
+        <div className="sticky top-0 z-10 bg-surface-nav border-b border-line px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 text-ink-primary">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-md border border-line bg-surface-secondary text-accent-amber">
               <Database className="w-4 h-4" />
@@ -68,7 +68,7 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
           {/* Cosine Formula & Result */}
           <div className="bg-surface-secondary border border-line p-4 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>

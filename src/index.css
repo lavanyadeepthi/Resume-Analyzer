@@ -25,6 +25,11 @@
     --border-color: #394B66;
   }
 
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
   body {
     background-color: var(--bg-main);
     color: var(--text-primary);

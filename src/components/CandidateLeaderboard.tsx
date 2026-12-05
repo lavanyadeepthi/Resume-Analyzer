@@ -74,7 +74,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
   return (
     <section className="bg-surface-card border border-line rounded-lg shadow-sm overflow-hidden transition-colors">
       {/* Toolbar */}
-      <div className="px-6 py-4 border-b border-line flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-4 border-b border-line flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
             <h3 className="text-base font-semibold text-ink-primary">Candidate Pipeline</h3>
@@ -87,15 +87,15 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
           {/* Search */}
-          <div className="relative">
+          <div className="relative w-full sm:w-48">
             <input
               type="text"
               placeholder="Search name or skill..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="text-xs pl-8 pr-3 py-1.5 rounded-md border border-line bg-surface-input text-ink-primary focus:border-accent-teal placeholder:text-ink-secondary/60 outline-none w-48 transition-colors"
+              className="text-xs pl-8 pr-3 py-1.5 rounded-md border border-line bg-surface-input text-ink-primary focus:border-accent-teal placeholder:text-ink-secondary/60 outline-none w-full transition-colors"
             />
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-ink-secondary" />
           </div>
@@ -138,13 +138,151 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
         </div>
       </div>
 
-      {/* Table */}
+      {/* Table (Desktop) + Stacked Cards (Mobile) */}
       {sortedCandidates.length === 0 ? (
         <div className="text-center py-12 text-sm text-ink-secondary">
           No candidates match your current filter.
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+          {/* Mobile Card Layout */}
+          <div className="md:hidden divide-y divide-line">
+            {sortedCandidates.map(({ cand, score }, index) => {
+              const isOwned = ownedCandidateIds.includes(cand.id);
+              const isStrong = score.overallMatchScore >= 80;
+              const isModerate = score.overallMatchScore >= 60 && score.overallMatchScore < 80;
+
+              const scoreBadgeClass = isStrong
+                ? 'bg-accent-sage/15 text-accent-sage border-accent-sage/35'
+                : isModerate
+                ? 'bg-accent-amber/15 text-accent-amber border-accent-amber/35'
+                : 'bg-surface-secondary text-ink-secondary border-line';
+
+              return (
+                <div key={cand.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 border border-line bg-surface-secondary text-ink-primary">
+                        {getInitials(cand.fullName)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[11px] font-mono text-ink-secondary">#{index + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => onSelectCandidate(cand, score)}
+                            className="text-sm font-semibold text-ink-primary hover:text-accent-sage truncate text-left"
+                          >
+                            {cand.fullName}
+                          </button>
+                          {isOwned ? (
+                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-accent-sage/40 bg-accent-sage/15 text-accent-sage shrink-0">
+                              Your Resume
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded border border-line bg-surface-secondary text-ink-secondary shrink-0">
+                              <Lock className="w-2.5 h-2.5" />
+                              <span>Peer</span>
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] truncate text-ink-secondary mt-0.5">
+                          {isOwned
+                            ? `${cand.yearsExperience} yrs · ${cand.email || 'No email'}`
+                            : 'Benchmark profile · Contact hidden'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-end shrink-0">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${scoreBadgeClass}`}
+                      >
+                        {score.overallMatchScore}%
+                      </span>
+                      <span className="text-[10px] font-mono text-ink-secondary mt-1">
+                        sim {score.cosineSimilarity.toFixed(3)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {cand.skills.slice(0, 4).map((skill, sIdx) => {
+                      const skillLower = skill.toLowerCase();
+                      const isMatched =
+                        score.matchedSkills.some(
+                          (ms) =>
+                            ms.toLowerCase() === skillLower ||
+                            termAppearsInText(ms.toLowerCase(), skillLower) ||
+                            termAppearsInText(skillLower, ms.toLowerCase())
+                        ) ||
+                        Boolean(
+                          score.skillMatchDetails?.some(
+                            (d) => d.matched && termAppearsInText(d.evidence.toLowerCase(), skillLower)
+                          )
+                        );
+                      return (
+                        <span
+                          key={sIdx}
+                          className={`text-[11px] font-medium px-2 py-0.5 rounded border ${
+                            isMatched
+                              ? 'bg-[#336CA3]/28 text-[#C6DEF4] border-[#5B8EC2]/45'
+                              : 'bg-surface-secondary text-ink-secondary border-line'
+                          }`}
+                        >
+                          {skill}
+                        </span>
+                      );
+                    })}
+                    {cand.skills.length > 4 && (
+                      <span className="text-[11px] self-center text-ink-secondary">
+                        +{cand.skills.length - 4}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onOpenVectorVisualizer(cand)}
+                        className="p-2 rounded-md border border-line bg-transparent hover:bg-surface-secondary text-ink-secondary hover:text-ink-primary transition-colors"
+                        title="Inspect Vector Similarity"
+                      >
+                        <Database className="w-3.5 h-3.5" />
+                      </button>
+
+                      {isOwned && onDeleteCandidate && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteCandidate(cand)}
+                          className="p-2 rounded-md border border-line bg-transparent text-ink-secondary hover:text-accent-danger hover:border-accent-danger/50 hover:bg-accent-danger/10 transition-colors"
+                          title="Remove Your Resume"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectCandidate(cand, score)}
+                      className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-md text-xs font-medium text-center transition-colors ${
+                        isOwned
+                          ? 'text-white bg-accent-teal hover:bg-accent-tealHover'
+                          : 'text-ink-primary border border-line bg-surface-secondary hover:bg-surface-nav'
+                      }`}
+                    >
+                      {isOwned ? 'Review' : 'View Benchmark'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table Layout */}
+          <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-line bg-surface-nav text-[11px] font-medium uppercase tracking-wider text-ink-secondary">
@@ -320,6 +458,7 @@ export const CandidateLeaderboard: React.FC<CandidateLeaderboardProps> = ({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </section>
   );

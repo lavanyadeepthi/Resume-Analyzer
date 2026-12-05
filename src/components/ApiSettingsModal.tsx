@@ -35,8 +35,8 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F172A]/70 flex items-center justify-center p-4">
-      <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-md overflow-hidden shadow-xl relative">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/70 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-surface-card border border-line text-ink-primary rounded-lg w-full max-w-md max-h-[92vh] overflow-y-auto shadow-xl relative">
         {/* Header */}
         <div className="bg-surface-nav border-b border-line px-5 py-4 flex items-center justify-between text-ink-primary">
           <div className="flex items-center gap-2 font-semibold text-sm">

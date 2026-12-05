@@ -73,7 +73,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
   };
 
   return (
-    <div className="bg-surface-card border border-line rounded-lg p-6 shadow-sm h-full flex flex-col justify-between transition-colors">
+    <div className="bg-surface-card border border-line rounded-lg p-4 sm:p-6 shadow-sm h-full flex flex-col justify-between transition-colors">
       <div>
         {/* Card Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
@@ -101,7 +101,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
               </button>
 
               {isOpen && (
-                <div className="absolute right-0 mt-1.5 w-72 bg-surface-card border border-line rounded-lg shadow-lg z-40 py-1.5">
+                <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-[min(18rem,calc(100vw-2.5rem))] bg-surface-card border border-line rounded-lg shadow-lg z-40 py-1.5">
                   <div className="px-3 py-1 text-[11px] font-medium text-ink-secondary">
                     Open Positions
                   </div>
