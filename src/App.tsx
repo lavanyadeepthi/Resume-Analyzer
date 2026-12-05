@@ -39,7 +39,7 @@ import * as supabaseApi from './services/supabaseApi';
 export const App: React.FC = () => {
   const [jobs, setJobs] = useState<JobDescription[]>(INITIAL_JOBS);
   const [selectedJob, setSelectedJob] = useState<JobDescription>(INITIAL_JOBS[0]);
-  const [candidates, setCandidates] = useState<Candidate[]>(INITIAL_CANDIDATES);
+  const [candidates, setCandidates] = useState<Candidate[]>(INITIAL_CANDIDATES.slice(0, 2));
   const [apiSettings, setApiSettings] = useState<ApiSettings>(DEFAULT_API_SETTINGS);
   const [savedScores, setSavedScores] = useState<Record<string, CandidateScore>>({});
   const [pineconeScores, setPineconeScores] = useState<Record<string, number>>({});
@@ -65,10 +65,22 @@ export const App: React.FC = () => {
         setJobs(loadedJobs);
         setSelectedJob(loadedJobs[0]);
       }
+      const status = supabaseApi.getBackendStatus();
+      setBackendStatus(status);
+
       if (loadedCandidates.length > 0) {
-        setCandidates(loadedCandidates.map(enrichCandidateFromRawText));
+        const enriched = loadedCandidates.map(enrichCandidateFromRawText);
+        setCandidates(enriched);
+        // In local-fallback mode, all non-demo candidates in this browser belong to this user
+        if (status.mode === 'local-fallback') {
+          enriched.forEach((c) => {
+            if (!c.id.startsWith('22222222-2222-4222-8222-')) {
+              supabaseApi.addOwnedCandidateId(c.id);
+            }
+          });
+          setOwnedCandidateIds(supabaseApi.getOwnedCandidateIds());
+        }
       }
-      setBackendStatus(supabaseApi.getBackendStatus());
     }
     loadData();
     return () => {

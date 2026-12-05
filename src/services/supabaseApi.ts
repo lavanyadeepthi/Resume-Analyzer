@@ -5,10 +5,12 @@ import { INITIAL_CANDIDATES } from '../data/mockCandidates';
 
 const STORAGE_KEYS = {
   jobs: 'talentfit_jobs_v1',
-  candidates: 'talentfit_candidates_v1',
-  scores: 'talentfit_scores_v1',
+  candidates: 'talentfit_candidates_v2',
+  scores: 'talentfit_scores_v2',
   ownedCandidates: 'talentfit_owned_candidates_v1'
 };
+
+const DEFAULT_FAKE_PEERS = INITIAL_CANDIDATES.slice(0, 2);
 
 export function getOwnedCandidateIds(): string[] {
   const list = readLocal<unknown>(STORAGE_KEYS.ownedCandidates, []);
@@ -281,12 +283,11 @@ export async function fetchCandidates(): Promise<Candidate[]> {
 
     if (data && data.length > 0) {
       let mapped = data.map(dbToCandidate);
-      const demoSeeds = INITIAL_CANDIDATES.slice(0, 2);
-      const hasAnyDemo = demoSeeds.some((demo) => mapped.some((c) => c.id === demo.id));
+      const hasAnyDemo = DEFAULT_FAKE_PEERS.some((demo) => mapped.some((c) => c.id === demo.id));
 
       if (!hasAnyDemo) {
         const insertedDemos: Candidate[] = [];
-        for (const demo of demoSeeds) {
+        for (const demo of DEFAULT_FAKE_PEERS) {
           const { data: ins, error: demoErr } = await supabase
             .from('candidates')
             .upsert(candidateToDb(demo), { onConflict: 'id' })
@@ -296,16 +297,16 @@ export async function fetchCandidates(): Promise<Candidate[]> {
             insertedDemos.push(dbToCandidate(ins));
           }
         }
-        mapped = [...mapped, ...(insertedDemos.length > 0 ? insertedDemos : demoSeeds)];
+        mapped = [...mapped, ...(insertedDemos.length > 0 ? insertedDemos : DEFAULT_FAKE_PEERS)];
       }
 
       writeLocal(STORAGE_KEYS.candidates, mapped);
       return mapped;
     }
 
-    // Seed initial candidates into Supabase if table is empty
+    // Seed 2 demo peer candidates into Supabase if table is empty
     const seeded: Candidate[] = [];
-    for (const mockCand of INITIAL_CANDIDATES) {
+    for (const mockCand of DEFAULT_FAKE_PEERS) {
       const { data: inserted, error: seedErr } = await supabase
         .from('candidates')
         .upsert(candidateToDb(mockCand), { onConflict: 'id' })
@@ -320,10 +321,17 @@ export async function fetchCandidates(): Promise<Candidate[]> {
       return seeded;
     }
 
-    return readLocal(STORAGE_KEYS.candidates, INITIAL_CANDIDATES);
+    return readLocal(STORAGE_KEYS.candidates, DEFAULT_FAKE_PEERS);
   } catch (err) {
     markFallback(err);
-    return readLocal(STORAGE_KEYS.candidates, INITIAL_CANDIDATES);
+    const local = readLocal(STORAGE_KEYS.candidates, DEFAULT_FAKE_PEERS);
+    const missingDemos = DEFAULT_FAKE_PEERS.filter((d) => !local.some((c) => c.id === d.id));
+    if (missingDemos.length > 0) {
+      const merged = [...local, ...missingDemos];
+      writeLocal(STORAGE_KEYS.candidates, merged);
+      return merged;
+    }
+    return local;
   }
 }
 
@@ -347,7 +355,7 @@ export async function createCandidate(candidate: Partial<Candidate>): Promise<Ca
   };
 
   // Always update local cache immediately
-  const localList = readLocal<Candidate[]>(STORAGE_KEYS.candidates, INITIAL_CANDIDATES);
+  const localList = readLocal<Candidate[]>(STORAGE_KEYS.candidates, DEFAULT_FAKE_PEERS);
   writeLocal(STORAGE_KEYS.candidates, [normalized, ...localList.filter((c) => c.id !== normalized.id)]);
 
   try {
@@ -368,7 +376,7 @@ export async function createCandidate(candidate: Partial<Candidate>): Promise<Ca
 
 export async function deleteCandidate(id: string): Promise<void> {
   removeOwnedCandidateId(id);
-  const localList = readLocal<Candidate[]>(STORAGE_KEYS.candidates, INITIAL_CANDIDATES);
+  const localList = readLocal<Candidate[]>(STORAGE_KEYS.candidates, DEFAULT_FAKE_PEERS);
   writeLocal(STORAGE_KEYS.candidates, localList.filter((c) => c.id !== id));
 
   const localScores = readLocal<Record<string, CandidateScore>>(STORAGE_KEYS.scores, {});

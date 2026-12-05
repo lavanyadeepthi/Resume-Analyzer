@@ -394,7 +394,7 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
               </label>
               <input
                 type="text"
-                placeholder="e.g. Deepthi Kona"
+                placeholder="e.g. Jordan Lee"
                 value={directName}
                 onChange={(e) => setDirectName(e.target.value)}
                 className={`w-full text-xs px-3 py-2 rounded-md border outline-none transition-colors ${inputClass}`}
