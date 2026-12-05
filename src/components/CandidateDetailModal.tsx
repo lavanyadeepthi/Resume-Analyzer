@@ -9,7 +9,8 @@ import {
   Building2,
   GraduationCap,
   Loader2,
-  RefreshCw
+  RefreshCw,
+  Info
 } from 'lucide-react';
 import {
   ApiSettings,
@@ -100,6 +101,23 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
       : score.vectorSource === 'openrouter-embedding'
       ? 'OpenRouter 1536-dim embedding'
       : 'Semantic concept vector';
+
+  const weights = job.weights || {
+    technicalSkills: 40,
+    experience: 30,
+    softSkills: 15,
+    education: 15
+  };
+  const techContribution = Math.round((score.subScores.technical * weights.technicalSkills) / 100);
+  const expContribution = Math.round((score.subScores.experience * weights.experience) / 100);
+  const softContribution = Math.round((score.subScores.softSkills * weights.softSkills) / 100);
+  const eduContribution = Math.round((score.subScores.education * weights.education) / 100);
+  const projectCount = candidate.workHistory.filter(
+    (w) => w.entryType === 'project' || /project/i.test(w.company || '') || (w.technologies && w.technologies.length > 0)
+  ).length;
+  const projectVerifiedCount = (score.skillMatchDetails || []).filter(
+    (d) => d.matched && /project/i.test(d.evidence)
+  ).length;
 
   return (
     <div className="fixed inset-0 z-50 bg-[#0F172A]/70 flex items-center justify-center p-4 overflow-y-auto">
@@ -210,6 +228,87 @@ export const CandidateDetailModal: React.FC<CandidateDetailModalProps> = ({
                     style={{ width: `${score.subScores.experience}%` }}
                   />
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Why This Score Is What It Is (Plain-English Breakdown) */}
+          <div className="bg-surface-secondary border border-line p-4 rounded-lg space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h4 className="text-xs font-semibold flex items-center gap-1.5 text-[#C6DEF4]">
+                <Info className="w-4 h-4 text-accent-amber shrink-0" />
+                <span>Why Your Fit Score Is {score.overallMatchScore}%</span>
+              </h4>
+              <span className="text-[11px] font-mono text-ink-secondary">
+                {techContribution} + {expContribution} + {softContribution} + {eduContribution} ={' '}
+                {techContribution + expContribution + softContribution + eduContribution}%
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div className="bg-surface-nav/70 border border-line rounded-md p-3 space-y-1">
+                <div className="flex items-center justify-between font-medium">
+                  <span className="text-ink-primary">1. Technical Skills ({weights.technicalSkills}% weight)</span>
+                  <span className="text-accent-amber tabular-nums">+{techContribution} pts</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-ink-secondary">
+                  {score.matchedSkills.length} of {job.requiredSkills.length} required skills matched
+                  {projectVerifiedCount > 0 ? ` (${projectVerifiedCount} proven inside projects)` : ''}, combined with a{' '}
+                  <span className="text-ink-primary font-mono">{score.cosineSimilarity.toFixed(2)}</span> vector similarity.
+                </p>
+              </div>
+
+              <div className="bg-surface-nav/70 border border-line rounded-md p-3 space-y-1">
+                <div className="flex items-center justify-between font-medium">
+                  <span className="text-ink-primary">2. Experience &amp; Projects ({weights.experience}% weight)</span>
+                  <span className="text-accent-sage tabular-nums">+{expContribution} pts</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-ink-secondary">
+                  {candidate.yearsExperience} yrs listed experience and {projectCount} extracted project build
+                  {projectCount === 1 ? '' : 's'} evaluated against {job.minExperienceYears}+ yrs role target.
+                </p>
+              </div>
+
+              <div className="bg-surface-nav/70 border border-line rounded-md p-3 space-y-1">
+                <div className="flex items-center justify-between font-medium">
+                  <span className="text-ink-primary">3. Semantic &amp; Collaboration ({weights.softSkills}% weight)</span>
+                  <span className="text-[#C6DEF4] tabular-nums">+{softContribution} pts</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-ink-secondary">
+                  Scored {score.subScores.softSkills}% from overall resume-to-JD meaning overlap and teamwork/delivery signals.
+                </p>
+              </div>
+
+              <div className="bg-surface-nav/70 border border-line rounded-md p-3 space-y-1">
+                <div className="flex items-center justify-between font-medium">
+                  <span className="text-ink-primary">4. Education ({weights.education}% weight)</span>
+                  <span className="text-ink-primary tabular-nums">+{eduContribution} pts</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-ink-secondary">
+                  {candidate.education.length > 0
+                    ? `Credited ${score.subScores.education}% for ${candidate.education[0].degree}.`
+                    : `Scored ${score.subScores.education}% (no formal degree line extracted).`}
+                </p>
+              </div>
+            </div>
+
+            <div className="text-[11px] leading-relaxed text-ink-secondary border-t border-line pt-2.5 space-y-1">
+              <div>
+                <strong className="text-accent-sage">What boosted this score:</strong>{' '}
+                {score.matchedSkills.length > 0
+                  ? `Evidenced ${score.matchedSkills.slice(0, 4).join(', ')}${score.matchedSkills.length > 4 ? ` (+${score.matchedSkills.length - 4} more)` : ''} across your skills and projects`
+                  : 'General resume structure and baseline profile metrics'}
+                {score.cosineSimilarity >= 0.45
+                  ? ` with solid (${score.cosineSimilarity.toFixed(2)}) semantic alignment to the role description.`
+                  : '.'}
+              </div>
+              <div>
+                <strong className="text-accent-amber">Why it isn&apos;t higher:</strong>{' '}
+                {score.missingSkills.length > 0
+                  ? `Adding real project experience or usage examples for ${score.missingSkills.join(', ')} would raise Technical Skills above ${score.subScores.technical}%.`
+                  : candidate.yearsExperience < job.minExperienceYears
+                  ? `Experience is ${candidate.yearsExperience} yrs vs ${job.minExperienceYears}+ yrs requested.`
+                  : 'All core qualifications are covered; only nuanced JD phrasing differences keep cosine below 1.00.'}
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Database } from 'lucide-react';
+import { X, Database, Info } from 'lucide-react';
 import { Candidate, JobDescription, ThemeMode } from '../types';
 import {
   generateTextEmbedding,
@@ -83,6 +83,44 @@ export const VectorVisualizerModal: React.FC<VectorVisualizerModalProps> = ({
               <span className="text-lg font-mono font-semibold tabular-nums text-accent-sage">
                 {cosineScore.toFixed(4)}
               </span>
+            </div>
+          </div>
+
+          {/* Plain-English Cosine & Pipeline Explanation */}
+          <div className="bg-surface-secondary border border-line p-4 rounded-lg space-y-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold flex items-center gap-1.5 text-[#C6DEF4]">
+                <Info className="w-4 h-4 text-accent-amber shrink-0" />
+                <span>Why This Similarity Is {cosineScore.toFixed(4)} &amp; How the Pipeline Works</span>
+              </span>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded border border-line bg-surface-nav text-accent-sage shrink-0">
+                {cosineScore >= 0.55
+                  ? 'Strong Semantic Match'
+                  : cosineScore >= 0.38
+                  ? 'Good Role Alignment'
+                  : 'Partial Overlap'}
+              </span>
+            </div>
+
+            <p className="text-[11px] leading-relaxed text-ink-secondary">
+              {cosineScore >= 0.45
+                ? `A cosine score of ${cosineScore.toFixed(4)} is a strong match on 1536-dimensional embeddings. Unlike percentage grades, dense AI embeddings rarely reach 0.85+ because resumes list personal projects and tools while job descriptions describe responsibilities — strong candidates usually land between 0.45 and 0.72.`
+                : `A cosine score of ${cosineScore.toFixed(4)} shows partial thematic overlap between your resume text (skills, projects, and experience) and this Job Description. Adding specific project descriptions using the target role's technologies raises this vector alignment.`}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px] text-ink-secondary">
+              <div className="bg-surface-nav/70 border border-line rounded-md p-2.5">
+                <strong className="text-ink-primary block mb-0.5">1. Extract Profile &amp; Projects</strong>
+                Reads your skills, work history, and project technologies into a structured profile.
+              </div>
+              <div className="bg-surface-nav/70 border border-line rounded-md p-2.5">
+                <strong className="text-ink-primary block mb-0.5">2. Compare 1536-Dim Vectors</strong>
+                Measures conceptual closeness between Vector A (resume) and Vector B (role).
+              </div>
+              <div className="bg-surface-nav/70 border border-line rounded-md p-2.5">
+                <strong className="text-ink-primary block mb-0.5">3. Weighted Final Score</strong>
+                Blends vector similarity (20% of Tech + Soft Skills) with exact/project skill checks, experience, and education.
+              </div>
             </div>
           </div>
 

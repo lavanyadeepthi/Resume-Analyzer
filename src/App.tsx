@@ -362,6 +362,8 @@ export const App: React.FC = () => {
               </div>
             </div>
 
+            <PipelineGuide selectedJob={selectedJob} defaultOpen={true} />
+
             <CandidateLeaderboard
               candidates={candidates}
               scores={candidateScores}
@@ -371,8 +373,6 @@ export const App: React.FC = () => {
               onOpenVectorVisualizer={(cand) => setVectorModalCand(cand)}
               onDeleteCandidate={handleDeleteCandidate}
             />
-
-            <PipelineGuide selectedJob={selectedJob} />
           </>
         )}
 
